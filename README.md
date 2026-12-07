@@ -24,6 +24,7 @@
 | [**中国银行**](./plugins/BOC.lpx) | 屏蔽广告图片与广告下发域名 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FBOC.lpx) |
 | [**招商银行**](./plugins/CMBChina.lpx) | 移除开屏广告与首页营销横幅 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FCMBChina.lpx) |
 | [**中国移动**](./plugins/CMCC.lpx) | 拦截开屏广告资源目录 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FCMCC.lpx) |
+| [**微博**](./plugins/WeiboPure.lpx) | 微博 / 轻享版去广告、屏蔽投票水帖、精简界面与去 AI 智搜 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FWeiboPure.lpx) |
 | [**虎扑**](./plugins/Hupu.lpx) | 移除开屏、帖子流与推广广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FHupu.lpx) |
 | [**Soul**](./plugins/Soul.lpx) | 移除开屏、信息流、派对横幅与悬浮推广 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FSoul.lpx) |
 | [**Keep**](./plugins/Keep.lpx) | 移除开屏广告、弹窗与推广内容 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FKeep.lpx) |
