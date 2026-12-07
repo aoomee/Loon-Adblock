@@ -33,7 +33,7 @@
 | [**YouTube**](./plugins/YouTube.lpx) | 去除 YouTube / YouTube Music 广告，支持字幕翻译 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FYouTube.lpx) |
 | [**YouTube 增强版**](./plugins/YouTubeEnhance.lpx) | 去广告、后台播放、字幕翻译、隐藏 Shorts 与频道屏蔽 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FYouTubeEnhance.lpx) |
 | [**51 吃瓜**](./plugins/51CG.lpx) | 隐藏网页广告与推广区，跳过播放器片头广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2F51CG.lpx) |
-| [**黑料网**](./plugins/HeiLiao.lpx) | 过滤网页推广及播放器片头、暂停、片尾广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FHeiLiao.lpx) |
+| [**黑料网**](./plugins/HeiLiao.lpx) | 过滤网页推广、详情页推荐与评论区，及播放器片头/暂停/片尾广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FHeiLiao.lpx) |
 | [**91Porn**](./plugins/91Porn.lpx) | 过滤横幅与侧栏广告，跳过视频片头广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2F91Porn.lpx) |
 | [**GitHub**](./plugins/GitHub.lpx) | 优化请求头，缓解拉取限制 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FGitHub.lpx) |
 
