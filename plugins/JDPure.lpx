@@ -13,11 +13,7 @@ top_keep_new = switch, false, true, tag = 顶栏保留新品, desc = 首页顶�
 keep_wallet = switch, false, true, tag = 我的保留钱包, desc = 「我的」页保留钱包栏
 
 [Rule]
-# 仅在已纳入 MITM 的核心 API 网关上阻断 443 私有非 TLS 长连接（api-ai.jd.com 不拦截；严禁扩大到整个 jd.com）
-AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
-AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
-
-# 阻断 QUIC 与京东全系双栈 / 京东云 HTTPDNS，防止核心网关绕过 MITM
+# 阻断 QUIC 与京东全系双栈 / 京东云 HTTPDNS，防止核心网关绕过 MITM（私有加密通道已在脚本 basicConfig 中关闭，严禁在 Loon 用 NOT PROTOCOL,HTTPS 拦 443）
 AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
@@ -64,15 +60,6 @@ DOMAIN-SUFFIX,jkcsjd.com,DIRECT
 DOMAIN-SUFFIX,jingxi.com,DIRECT
 
 [Rewrite]
-# 剥离京东 16.2+ 原生网关响应加密协商头（防止返回密文导致 JSON 净化失效，触发自动回退明文）
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-c
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del J-E-C
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-h
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del J-E-H
-# 阻止服务端返回字典压缩（content-encoding: dcb），确保脚本与 jq 重写可正常解析商品详情 / asyncWare
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del available-dictionary
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del Available-Dictionary
-
 # 商品页隐藏直播讲解浮窗并拦截已识别的直播详情接口
 ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$) reject
 ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=asyncWare(?:&|$) response-body-json-jq 'if (.mergePatches | type) == "array" then .mergePatches |= map(if (.data.liveInfo.controlByLiveIcon.newfloatMsg.text? == "直播讲解" or .data.liveInfo.firstFloatMsg? == "直播讲解") then del(.data.liveInfo) else . end) else . end'
@@ -105,6 +92,9 @@ DOMAIN-SUFFIX,jingxi.com,DIRECT
 ^https?:\/\/storage\.360buyimg\.com\/appcartsoa\/(?:client\/cart_egg_entry|datataro)\.json reject-dict
 
 [Script]
+# 剥离京东 16.2+ 加密协商头（j-e-c / j-e-h）与字典压缩头（available-dictionary），避免服务端返回密文或 dcb 压缩
+http-request ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js, requires-body=false, timeout=5, tag=JDPure-Headers
+
 # 核心 API 响应净化（仅匹配带目标 functionId 的接口）
 http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js, requires-body=true, timeout=10, tag=JDPure-Core, argument=[{top_keep_tejia},{top_keep_new},{keep_wallet}]
 

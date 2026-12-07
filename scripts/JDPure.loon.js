@@ -87,9 +87,24 @@ function jdpure() {
     }
   }
 
-  // 2. 请求阶段：只有本地设置页
+  // 2. 请求阶段：本地设置页，或剥离京东 16.2+ 加密协商头 / 字典压缩头（j-e-c、j-e-h、available-dictionary）
   if (typeof $response === "undefined") {
-    return /^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url) ? settingsPage() : $done({});
+    if (/^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url)) return settingsPage();
+    if (/^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\//.test(url)) {
+      const origHeaders = ($request && $request.headers) || {};
+      const nextHeaders = {};
+      let stripped = false;
+      for (const k of Object.keys(origHeaders)) {
+        const lk = k.toLowerCase();
+        if (lk === "j-e-c" || lk === "j-e-h" || lk === "available-dictionary") {
+          stripped = true;
+          continue;
+        }
+        nextHeaders[k] = origHeaders[k];
+      }
+      return $done(stripped ? { headers: nextHeaders } : {});
+    }
+    return $done({});
   }
   const body = $response && typeof $response.body === "string" ? $response.body : "";
   if (body.length < 10) return $done({});

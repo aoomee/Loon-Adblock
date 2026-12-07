@@ -28,6 +28,7 @@
 
 - **`[Rule]`**：
   - 删除 Surge 专有修饰符 `extended-matching`、`pre-matching`。
+  - **严禁照搬 Surge 的 `NOT,((PROTOCOL,HTTPS))` / `NOT,((PROTOCOL,HTTP))` 逻辑规则**：Loon 规则层在 MitM 解密前会将正常 443/80 连接判为 `TCP`，照搬会导致目标核心 API 断网（如京东退回未登录页、拼多多断连）。仅保留 `PROTOCOL,QUIC`、明确私有协议域名与 HTTPDNS 拦截。
   - 具体拦截规则（如广告域名、拉流域名）必须置于对应 `DOMAIN-SUFFIX,...,DIRECT` 规则**之前**。
 - **`[Rewrite]`**：
   - 合并 Surge 的 `[Header Rewrite]` 与 `[Map Local]`。
