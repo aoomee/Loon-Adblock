@@ -4,50 +4,55 @@
 #!homepage = https://github.com/aoomee/Loon-Adblock
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
 #!tag = 去广告
+#!system = iOS,iPadOS
 #!date = 2026-12-07
 #!loon_version = 3.2.1
 
 [Argument]
-top_keep_tejia = switch, true, false, tag = 顶栏保留特价, desc = 首页顶栏保留「特价」入口
-top_keep_new = switch, false, true, tag = 顶栏保留新品, desc = 首页顶栏保留「新品」入口
-keep_wallet = switch, false, true, tag = 我的保留钱包, desc = 「我的」页保留钱包栏
+top_keep_tejia = switch,true,tag=顶栏保留特价,desc=首页顶栏保留「特价」入口
+top_keep_new = switch,false,tag=顶栏保留新品,desc=首页顶栏保留「新品」入口
+keep_wallet = switch,false,tag=我的保留钱包,desc=「我的」页保留钱包栏
 
 [Rule]
-# 阻断 QUIC（含 UDP 443 兜底）与京东全系双栈 / 京东云 HTTPDNS，防止核心网关绕过 MITM（严禁在 Loon 用 NOT PROTOCOL,HTTPS 拦 TCP 443）
-AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-DOMAIN,dns.jd.com,REJECT-NO-DROP
-DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
-IP-CIDR,101.124.19.122/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,103.224.222.208/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,106.39.206.21/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,106.39.206.25/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,106.39.206.70/32,REJECT-NO-DROP,no-resolve
-IP-CIDR6,2402:db40:5100:1011::5/128,REJECT-NO-DROP,no-resolve
-URL-REGEX,^https?:\/\/dns\.jd\.com\/,REJECT-NO-DROP
+# 仅在已纳入 MitM 的核心 API 网关上阻断 443 私有非 TLS 长连接（不扩大到整个 jd.com）
+AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+
+# 阻断 QUIC（含 UDP 443 兜底）与京东全系双栈 / 京东云 HTTPDNS，防止核心网关绕过 MitM
+AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN,dns.jd.com,REJECT
+DOMAIN,httpdns.jdcloud.com,REJECT
+IP-CIDR,101.124.19.122/32,REJECT,no-resolve
+IP-CIDR,103.224.222.208/32,REJECT,no-resolve
+IP-CIDR,106.39.206.21/32,REJECT,no-resolve
+IP-CIDR,106.39.206.25/32,REJECT,no-resolve
+IP-CIDR,106.39.206.70/32,REJECT,no-resolve
+IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve
+URL-REGEX,^https?:\/\/dns\.jd\.com\/,REJECT
 
 # 商品页直播拉流域名拦截（必须置于下方 jd.com DIRECT 之前）
 DOMAIN,zt-pull-ai.jdcloud.com,REJECT
 DOMAIN,jdpull-las.jd.com,REJECT
 
 # 纯广告 DSP 投放、商业曝光追踪与诊断域名秒断（保留 kepler / du.jd.com / mapi.m.jd.com 确保外部口令正常唤起）
-DOMAIN-SUFFIX,jddebug.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,jzt.jd.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,img-x.jd.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,c-nfa.jd.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,cm.jd.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,ad.3.cn,REJECT-NO-DROP
-DOMAIN-SUFFIX,bdsp.x.jd.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,bdsp-x.jd.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,dsp-x.jd.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT-NO-DROP
-DOMAIN-SUFFIX,janapi.jd.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,jddebug.com,REJECT
+DOMAIN-SUFFIX,jzt.jd.com,REJECT
+DOMAIN-SUFFIX,img-x.jd.com,REJECT
+DOMAIN-SUFFIX,c-nfa.jd.com,REJECT
+DOMAIN-SUFFIX,cm.jd.com,REJECT
+DOMAIN-SUFFIX,ad.3.cn,REJECT
+DOMAIN-SUFFIX,bdsp.x.jd.com,REJECT
+DOMAIN-SUFFIX,bdsp-x.jd.com,REJECT
+DOMAIN-SUFFIX,dsp-x.jd.com,REJECT
+DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT
+DOMAIN-SUFFIX,janapi.jd.com,REJECT
 
 # 核心业务、外链跳转与图片 CDN 直连快速通道
 DOMAIN-SUFFIX,jd.com,DIRECT
@@ -62,60 +67,38 @@ DOMAIN-SUFFIX,jkcsjd.com,DIRECT
 DOMAIN-SUFFIX,jingxi.com,DIRECT
 
 [Rewrite]
+# 剥离京东 16.2+ 网关响应加密协商头与字典压缩头，确保服务端返回标准明文 JSON
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
+
 # 商品页隐藏直播讲解浮窗并拦截已识别的直播详情接口
 ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$) reject
 ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=asyncWare(?:&|$) response-body-json-jq 'if (.mergePatches | type) == "array" then .mergePatches |= map(if (.data.liveInfo.controlByLiveIcon.newfloatMsg.text? == "直播讲解" or .data.liveInfo.firstFloatMsg? == "直播讲解") then del(.data.liveInfo) else . end) else . end'
 
-# 商品曝光上报与广告点击计数本地秒回成功
-^https?:\/\/sh\.jd\.com\/j\/ mock-response-body data-type=json data="{\"code\":\"0\",\"state\":\"1\"}" status-code=200
-^https?:\/\/ccc-x\.jd\.com\/dsp\/ mock-response-body data-type=json data="{\"state\":\"1\"}" status-code=200
-
-# 京东后台高频监控日志与链路追踪上报本地 0ms 秒回合法 JSON，省电防重试
-^https?:\/\/(?:mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/|saturn\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/(?:v\d+|event)\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload) mock-response-body data-type=json data="{\"code\":0,\"c\":\"0\",\"errCode\":\"0\"}" status-code=200
-^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=cfc_traces(?:&|$) mock-response-body data-type=json data="{\"result\":\"请求成功\",\"resultCode\":\"1\"}" status-code=200
-
-# 屏蔽刷视频「看视频赚现金」活动页、广告弹窗、引导气泡、秒送冷启动气泡与底栏视频角标
+# 刷视频赚现金活动页、消息页靠左透明占位图、底栏最高减15动效角标与购物车砸金蛋挂件本地秒回
 ^https?:\/\/pro\.m\.jd\.com\/mall\/active\/3LdUeBmbQLYm1FK7rnv7E2tLuNLS\/ reject-200
-^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)(?:&|$) mock-response-body data-type=json data="{\"code\":\"0\",\"subCode\":\"0\",\"isShow\":\"0\",\"msg\":\"success\",\"result\":{},\"success\":true}" status-code=200
-
-# 底栏图标轮播角标（cornerCarousel）与底栏「直播红包雨」气泡（getBubbleInfo）
-^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=cornerCarousel(?:&|$) mock-response-body data-type=json data="{\"code\":\"0\",\"bizCode\":\"0\",\"message\":\"success\",\"data\":{\"cornerInfoList\":[]}}" status-code=200
-^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=getBubbleInfo(?:&|$) mock-response-body data-type=json data="{\"code\":\"0\",\"result\":[]}" status-code=200
-
-# 消息页图标靠左用的 1×1 透明图本地返回
 ^https?:\/\/storage\.360buyimg\.com\/jdpure\/blank\.png reject-img
-
-# 屏蔽首页搜索框轮播推广词（不拦截搜索页 hotWords，uniformRecommend 交由下方脚本无损去广告）
-^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=searchBoxWord(?:&|$) mock-response-body data-type=json data="{\"code\":\"0\",\"data\":[],\"list\":[]}" status-code=200
-^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) mock-response-body data-type=json data="{\"code\":\"0\",\"result\":[]}" status-code=200
-
-# 屏蔽底栏「最高减15」动效角标与购物车右侧砸金蛋悬浮挂件
 ^https?:\/\/storage\.jd\.com\/appcms\/\d+homeLabel\w*\.json reject-dict
 ^https?:\/\/storage\.360buyimg\.com\/appcartsoa\/(?:client\/cart_egg_entry|datataro)\.json reject-dict
 
-# 剥离京东 16.2+ 响应加密协商头与字典压缩头（置于 [Rewrite] 末尾，避免遮挡上方具体接口规则）
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-c
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del J-E-C
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-h
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del J-E-H
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del available-dictionary
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del Available-Dictionary
+# 商品曝光、广告点击计数与高频监控日志上报本地回空 JSON，省电防重试
+^https?:\/\/sh\.jd\.com\/j\/ reject-dict
+^https?:\/\/ccc-x\.jd\.com\/dsp\/ reject-dict
+^https?:\/\/(?:mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/|saturn\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/(?:v\d+|event)\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload) reject-dict
 
 [Script]
-# 剥离京东 16.2+ 加密协商头（j-e-c / j-e-h）与字典压缩头（available-dictionary）双保险
-http-request ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=2, requires-body=false, timeout=5, tag=JDPure-Headers
+# 一、京东「我的 → 设置 → 去广告设置」本地开关页面（保存需读请求体，单独放第一条）
+http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/save script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=3, requires-body=true, timeout=10, argument={top_keep_tejia,top_keep_new,keep_wallet}, tag=JDPure-Settings-Save
+http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=3, requires-body=false, timeout=10, argument={top_keep_tejia,top_keep_new,keep_wallet}, tag=JDPure-Settings
 
-# 核心 API 响应净化（仅匹配带目标 functionId 的接口）
-http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=2, requires-body=true, timeout=10, tag=JDPure-Core, argument=[{top_keep_tejia},{top_keep_new},{keep_wallet}]
+# 二、广告弹窗、引导气泡、底栏轮播角标、直播红包雨气泡与搜索框推广词：请求阶段本地 0ms 直接返回
+http-request ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord|cfc_traces)(?:&|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=3, requires-body=false, timeout=8, tag=JDPure-LocalMock
+http-request ^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=3, requires-body=false, timeout=8, tag=JDPure-JDDJMock
 
-# 京东「设置 → 去广告设置」本地开关页面（保存写入 Loon 本地存储）
-http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=2, requires-body=true, timeout=10, tag=JDPure-Settings, argument=[{top_keep_tejia},{top_keep_new},{keep_wallet}]
-
-# H5 活动页净化（秒送「购物」页隐藏顶部两排图标；新品页只留商品流）
-http-response ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=2, requires-body=true, timeout=10, tag=JDPure-H5, argument=[{top_keep_tejia},{top_keep_new},{keep_wallet}]
+# 三、京东与京东外卖核心接口及 H5 活动页净化
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=3, requires-body=true, timeout=10, argument={top_keep_tejia,top_keep_new,keep_wallet}, tag=JDPure-Core
+http-response ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/JDPure.loon.js?v=3, requires-body=true, timeout=10, argument={top_keep_tejia,top_keep_new,keep_wallet}, tag=JDPure-H5
 
 [Host]
-# 京东随机子域名调试探测直接解析为 0.0.0.0，避免 DNS 超时
 *.jddebug.com = 0.0.0.0
 
 [MitM]

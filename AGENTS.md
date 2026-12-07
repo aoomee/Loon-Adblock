@@ -28,17 +28,19 @@
 
 - **`[Rule]`**：
   - 删除 Surge 专有修饰符 `extended-matching`、`pre-matching`。
-  - **严禁照搬 Surge 的 `NOT,((PROTOCOL,HTTPS))` / `NOT,((PROTOCOL,HTTP))` 逻辑规则**：Loon 规则层在 MitM 解密前会将正常 443/80 连接判为 `TCP`，照搬会导致目标核心 API 断网（如京东退回未登录页、拼多多断连）。仅保留 `PROTOCOL,QUIC`、明确私有协议域名与 HTTPDNS 拦截。
+  - 拦截策略统一使用 Loon 原生 `REJECT`（不要照搬 Surge 的 `REJECT-NO-DROP`）。
+  - 针对核心网关的 `NOT,((PROTOCOL,HTTPS))` 私有非 TLS 拦截必须仅限于已纳入 `[MitM]` 的核心域名并配合 `REJECT`，且需实机验证登录态；严禁扩大到整域。
   - 具体拦截规则（如广告域名、拉流域名）必须置于对应 `DOMAIN-SUFFIX,...,DIRECT` 规则**之前**。
 - **`[Rewrite]`**：
   - 合并 Surge 的 `[Header Rewrite]` 与 `[Map Local]`。
+  - 同域名删除多个请求头使用 Loon 单行多参数语法：`header-del h1 h2 ...`（不要拆成多行同正则）。
   - 空 200 响应、空 JSON `{}`、1×1 透明图优先使用 Loon 原生动作 `reject-200`、`reject-dict`、`reject-img`。
-  - 自定义 JSON 响应使用 `mock-response-body data-type=json data="..." status-code=200`。
+  - 自定义 JSON 本地应答优先改用 `[Script]` `http-request`（`requires-body=false`）通过 `$done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: "..." } })` 返回，避免内联 `mock-response-body` 转义兼容问题。
   - JSON 节点精修可使用 Loon 原生 `response-body-json-jq`。
 - **`[Script]`**：
-  - 使用 Loon 格式：`http-response <regex> script-path=..., requires-body=true, timeout=10, tag=..., argument=[{arg1},{arg2}]`。
+  - 使用 Loon 格式：`http-response <regex> script-path=..., requires-body=true, timeout=10, argument={arg1,arg2}, tag=...`。
   - 删除 Surge 专有字段 `max-size`、`engine`、`script-update-interval`。
-  - `script-path` 统一指向本仓库直链：`https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/<Name>.loon.js`。
+  - `script-path` 统一指向本仓库直链：`https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/<Name>.loon.js`（脚本实质改动时可附 `?v=N` 穿透缓存）。
 - **`[MitM]`**：
   - 移除 `%APPEND%`，确认 `[Rewrite]` 与 `[Script]` 命中的所有主机名均已包含。
 
@@ -46,8 +48,9 @@
 
 - `$argument` 解析必须同时兼容：
   1. Loon `[Argument]` 传入的对象格式（包含 `boolean` 开关与 `select` 选项值）；
-  2. 传统 `&` 键值对字符串格式（兼容 `true`/`false`/`1`/`0`）。
+  2. 传统 `&` 键值对字符串格式与 JSON 字符串格式（兼容 `true`/`false`/`1`/`0`）。
   3. 忽略未展开的 `{...}`、`${...}`、`{{{...}}}` 占位符，安全回退默认值。
+- 删除本地持久化键时统一调用 `$persistentStore.write(null, key)`（避免写入空字符串残留）。
 - 若脚本包含内嵌设置页或客户端提示文案，通过 `typeof $loon !== "undefined"` 自动识别并显示 `Loon`。
 - 保留异常 `try / catch` 兜底（出错直接 `$done({})` 放行原响应）以及原脚本的长整数无损解析、防误杀逻辑。
 

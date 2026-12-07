@@ -51,7 +51,7 @@ function jdpure() {
 
   const store = typeof $persistentStore !== "undefined" ? $persistentStore : null;
   const readStore = (k) => { try { return store ? store.read(k) : null; } catch (_) { return null; } };
-  const writeStore = (v, k) => { try { if (store) store.write(v, k); } catch (_) {} };
+  const writeStore = (v, k) => { try { if (store) store.write(v === "" || v == null ? null : String(v), k); } catch (_) {} };
 
   if (typeof $argument !== "undefined" && $argument !== null) {
     if (typeof $argument === "object") {
@@ -87,22 +87,21 @@ function jdpure() {
     }
   }
 
-  // 2. 请求阶段：本地设置页，或剥离京东 16.2+ 加密协商头 / 字典压缩头（j-e-c、j-e-h、available-dictionary）
+  // 2. 请求阶段：本地设置页，以及弹窗/角标/搜索推广词 0ms 本地应答
   if (typeof $response === "undefined") {
     if (/^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url)) return settingsPage();
-    if (/^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\//.test(url)) {
-      const origHeaders = ($request && $request.headers) || {};
-      const nextHeaders = {};
-      let stripped = false;
-      for (const k of Object.keys(origHeaders)) {
-        const lk = k.toLowerCase();
-        if (lk === "j-e-c" || lk === "j-e-h" || lk === "available-dictionary") {
-          stripped = true;
-          continue;
-        }
-        nextHeaders[k] = origHeaders[k];
-      }
-      return $done(stripped ? { headers: nextHeaders } : {});
+    const lm = url.match(/[?&]functionId=([^&#]+)/);
+    const lfid = lm ? lm[1] : "";
+    const LOCAL = [
+      [/^(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)$/, '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'],
+      [/^cornerCarousel$/, '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}'],
+      [/^getBubbleInfo$/, '{"code":"0","result":[]}'],
+      [/^searchBoxWord$/, '{"code":"0","data":[],"list":[]}'],
+      [/^search_recommendRanking$/, '{"code":"0","result":[]}'],
+      [/^cfc_traces$/, '{"result":"请求成功","resultCode":"1"}']
+    ];
+    for (const [re, b] of LOCAL) {
+      if (re.test(lfid)) return $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: b } });
     }
     return $done({});
   }

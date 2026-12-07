@@ -22,32 +22,32 @@ intl_msg_trends = switch, true, false, tag = 轻享消息动态, desc = 轻享�
 
 [Rule]
 # 微博私有 HTTPDNS 与 Spotlight 词包秒拒（严禁封禁共用网关 IP 以免误伤 m.weibo.cn / WBox 小程序）
-DOMAIN,dns.weibo.cn,REJECT-NO-DROP
-DOMAIN,spotlight.sinaimg.cn,REJECT-NO-DROP
-URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?appkey=,REJECT-NO-DROP
+DOMAIN,dns.weibo.cn,REJECT
+DOMAIN,spotlight.sinaimg.cn,REJECT
+URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?appkey=,REJECT
 
 # 纯广告图片、曝光监播与第三方开屏 SDK 秒断（不拦 sdkapp/bootrealtime 主域以防客户端重试卡顿）
-DOMAIN-SUFFIX,api.touch-moblie.com,REJECT-NO-DROP
-DOMAIN,huodong.weibo.cn,REJECT-NO-DROP
-DOMAIN,adstrategy.biz.weibo.com,REJECT-NO-DROP
-DOMAIN,kadmimage.biz.weibo.com,REJECT-NO-DROP
-DOMAIN,adimg.uve.weibo.com,REJECT-NO-DROP
-DOMAIN,adimg.vue.weibo.com,REJECT-NO-DROP
-DOMAIN,fastimage.uve.weibo.com,REJECT-NO-DROP
-DOMAIN,click.uve.weibo.com,REJECT-NO-DROP
-DOMAIN,datacollection.uve.weibo.com,REJECT-NO-DROP
-DOMAIN,preload-click.uve.weibo.com,REJECT-NO-DROP
-DOMAIN,preload-impression.uve.weibo.com,REJECT-NO-DROP
-DOMAIN,zymo.mps.weibo.com,REJECT-NO-DROP
-DOMAIN,alitui.weibo.com,REJECT-NO-DROP
-DOMAIN,alitui.weibo.com.cn,REJECT-NO-DROP
-DOMAIN,wax.weibo.com,REJECT-NO-DROP
-DOMAIN,wax.weibo.com.cn,REJECT-NO-DROP
-DOMAIN,tui.weibo.com,REJECT-NO-DROP
-DOMAIN,adpinpai.video.weibocdn.com,REJECT-NO-DROP
-DOMAIN,game.weibo.com,REJECT-NO-DROP
-DOMAIN,game.weibo.cn,REJECT-NO-DROP
-DOMAIN,sbeacon.sina.com.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,api.touch-moblie.com,REJECT
+DOMAIN,huodong.weibo.cn,REJECT
+DOMAIN,adstrategy.biz.weibo.com,REJECT
+DOMAIN,kadmimage.biz.weibo.com,REJECT
+DOMAIN,adimg.uve.weibo.com,REJECT
+DOMAIN,adimg.vue.weibo.com,REJECT
+DOMAIN,fastimage.uve.weibo.com,REJECT
+DOMAIN,click.uve.weibo.com,REJECT
+DOMAIN,datacollection.uve.weibo.com,REJECT
+DOMAIN,preload-click.uve.weibo.com,REJECT
+DOMAIN,preload-impression.uve.weibo.com,REJECT
+DOMAIN,zymo.mps.weibo.com,REJECT
+DOMAIN,alitui.weibo.com,REJECT
+DOMAIN,alitui.weibo.com.cn,REJECT
+DOMAIN,wax.weibo.com,REJECT
+DOMAIN,wax.weibo.com.cn,REJECT
+DOMAIN,tui.weibo.com,REJECT
+DOMAIN,adpinpai.video.weibocdn.com,REJECT
+DOMAIN,game.weibo.com,REJECT
+DOMAIN,game.weibo.cn,REJECT
+DOMAIN,sbeacon.sina.com.cn,REJECT
 
 # 核心 API、WBox H5、图片视频 CDN 与互联 SDK 直连快速通道
 DOMAIN-SUFFIX,uve.weibo.com,DIRECT

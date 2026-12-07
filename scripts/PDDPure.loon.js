@@ -1,11 +1,26 @@
 // PDDPure.loon.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna, Loon 适配版)
 // 基于 PDDPure.v3.js 适配 Loon：兼容 Loon [Argument] 对象传参（boolean 开关与 select 选项）及传统字符串参数
 (() => {
-  if (typeof $response === "undefined" || !$response || typeof $response.body !== "string" || $response.body.length < 2) {
+  const url = ($request && $request.url) || "";
+
+  // 0. 请求阶段：全屏弹窗层、首页底部悬浮领券条与多多视频红点轮询 0ms 本地应答
+  if (typeof $response === "undefined") {
+    const LOCAL = [
+      [/\/api\/growth\/nagato\/app\/index\/gather(?:\?|$)/, '{"newer_index_banner":{"valid_data":false},"push_banner":{"valid_data":false}}'],
+      [/\/api\/light\/live_tab\/query\/live_red_dot(?:\?|$)/, '{"success":true,"error_code":1000000,"result":{"red_dot_result_list":[]}}'],
+      [/\/api\/(?:aquarius|flow)\/hungary\/(?:window\/)?global\//, '{"result":{"list":[]},"list":[]}']
+    ];
+    for (const [re, b] of LOCAL) {
+      if (re.test(url)) {
+        return $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: b } });
+      }
+    }
+    return $done({});
+  }
+  if (!$response || typeof $response.body !== "string" || $response.body.length < 2) {
     return $done({});
   }
   const rawBody = $response.body;
-  const url = ($request && $request.url) || "";
 
   // 1. 参数解析（同时兼容 Loon 对象参数与 Surge/Loon 字符串参数）
   const args = {
@@ -33,7 +48,8 @@
   const TOP_OPT_MAP = {
     "保持原样": 0,
     "仅留推荐": 1,
-    "仅去图标": 2
+    "仅去图标": 2,
+    "保留文字分类去图标": 2
   };
   const parseValue = (mapped, v) => {
     if (typeof v === "boolean") return v ? 1 : 0;
