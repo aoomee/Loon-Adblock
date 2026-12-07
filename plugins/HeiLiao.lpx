@@ -1,0 +1,28 @@
+#!name = 黑料网去广告
+#!desc = 过滤 heiliao.com 网页推广及播放器的片头、暂停、片尾广告。
+#!author = aoomee
+#!homepage = https://github.com/aoomee/Loon-Adblock
+#!icon = https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/heiliao.png
+#!tag = 去广告
+#!date = 2026-12-07
+#!loon_version = 3.5.1(983)
+
+[Rewrite]
+# 站内的广告投放、底部弹窗和 PGX 推广模块。媒体 CDN 与播放器脚本无需拦截。
+request if ${url} ~= /^https?:\/\/(?:www\.)?heiliao\.com\/static\/(?:v4\/(?:ssp\/(?:ssp-(?:bootstrap|runtime|site|slots)|ssp-sdk\/ad-sdk-v[\d.]+)|__base\/js\/bottom-popup-ads-core|javascript\/common\/bottom_popup_poll)|pgx\/pgx-renderer)\.js(?:\?|$)/i then reject(200)
+
+# 在页面启动前关闭广告位。网页上的普通弹窗（登录、图片查看等）有独立的容器。
+response if ${url} ~= /^https?:\/\/(?:www\.)?heiliao\.com\//i && ${response.header['Content-Type']} ~= /text\/html/i then response.body.replace(/(window\.__SSP_ENABLED__\s*=\s*)true\b/, "$1false") | response.body.replace(/<\/head\s*>/i, "<style id='loon-heiliao-clean'>.ssp-placement,[data-ssp-slot-key],.component-advertises,.component-advertises-0,.component-advertises-1,.addbox,[aria-label='广告'],.slider-banners:has([data-slot='float']),.slider-banners:has(img[src*='/icon-slider-close.png']),a[data-event='ad_click'],a[rel~='sponsored'],.pgx-slot,.list-sec-top:has(>.pgx-slot:only-child),.detail-promo-actions .detail-blockquote__btn--primary,.detail-blockquote__item:has(a[href*='.ngazdwbw.cc']),a[href*='.ngazdwbw.cc'],a[href*='.bestebft.cc'],a[href*='.bqaiygzk.cc']{display:none!important}</style></head>")
+
+# 广告弹窗共用页面滚动锁。逐个触发当前广告自己的关闭控件，让站点完成队列并释放锁。
+response if ${url} ~= /^https?:\/\/(?:www\.)?heiliao\.com\//i && ${response.header['Content-Type']} ~= /text\/html/i then response.body.replace(/<\/head\s*>/i, "<script id='loon-heiliao-popups'>(function(){function init(){var group=document.querySelector('.component-advertises');if(!group)return;var current;function closeActive(){var close=group.querySelector('.van-popup[role=dialog]:not(.hidden) .close-img > img.on-dialog-close');if(!close){current=null;return;}if(close===current||close.closest('a'))return;current=close;close.click();}var observer=new MutationObserver(closeActive);observer.observe(group,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-open']});closeActive();window.addEventListener('pageshow',function(){current=null;closeActive();});}document.addEventListener('DOMContentLoaded',init,{once:true});})();</script></head>")
+
+# 为三组广告素材提供空数组，将原数组移到播放器不读取的键下。无需按方括号猜测 JSON 的结束位置。
+# 兼容 HTML 属性中的引号实体及直接写入的 JSON。只匹配非空素材数组，重复处理仍得到相同配置。
+response if ${url} ~= /^https?:\/\/(?:www\.)?heiliao\.com\//i && ${response.header['Content-Type']} ~= /text\/html/i then response.body.replace(/(&quot;|&#34;|&#x22;|")((?:pre|post|pause)_ads)\1\s*:\s*\[(?=\s*\{)/i, "$1$2$1:[],$1loon_unused_$2$1:[")
+
+# 部分页面通过前置脚本生成 config 属性；在站内 player.js 初始化之前同步清理这些播放器。
+response if ${url} ~= /^https?:\/\/(?:www\.)?heiliao\.com\//i && ${response.header['Content-Type']} ~= /text\/html/i then response.body.replace(/(<script\b[^>]*?\ssrc\s*=\s*['"](?:https?:\/\/(?:www\.)?heiliao\.com)?\/static\/v4\/__base\/js\/player\.js(?:\?[^'"]*)?['"][^>]*>)/i, "<script>document.querySelectorAll('.dplayer[config]').forEach(function(el){try{var c=JSON.parse(el.getAttribute('config'));var changed=false;['pre_ads','post_ads','pause_ads'].forEach(function(k){if(Array.isArray(c[k])&&c[k].length){c[k]=[];changed=true;}});if(changed)el.setAttribute('config',JSON.stringify(c));}catch(e){}});</script>$1")
+
+[MitM]
+hostname = heiliao.com, www.heiliao.com
