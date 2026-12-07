@@ -1,5 +1,5 @@
 #!name = 淘宝闪购去广告
-#!desc = 淘宝闪购 / 饿了么去广告、界面精简，内置「我的 → 更多功能 → 去广告设置」可视化首页按钮开关。
+#!desc = 淘宝闪购（饿了么 12.11+）去广告与界面精简，内置「我的 → 全部功能 → 去广告设置」可视化开关面板。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/aoomee/Loon-Adblock
 #!icon = https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/taobaoflash.png
@@ -9,7 +9,7 @@
 #!loon_version = 3.2.1
 
 [Rule]
-# 阻断 QUIC 与已纳入 MitM 的核心网关 443 非 HTTPS 私有长连接（ACCS / TNET），不扩大到整个 ele.me
+# 阻断 QUIC 与已纳入 MitM 的核心网关 443 非 HTTPS 私有长连接，确保走 HTTPS 解密
 AND,((DOMAIN-SUFFIX,ele.me),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN-SUFFIX,elemecdn.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT
@@ -25,7 +25,7 @@ AND,((DOMAIN,alsc-config.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJEC
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
 AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
 
-# 阿里系 AMDC / HTTPDNS 私有调度、O2O 广告图 CDN 与联盟监控埋点拦截
+# 阿里系 AMDC / HTTPDNS、O2O 广告图 CDN 与联盟监控埋点拦截
 DOMAIN,o2oad.elemecdn.com,REJECT
 DOMAIN,amdc.m.ele.me,REJECT
 DOMAIN,amdc.m.taobao.com,REJECT
@@ -35,12 +35,10 @@ DOMAIN,ossgw.alicdn.com,REJECT
 DOMAIN,ems.youku.com,REJECT
 DOMAIN,hudong.alicdn.com,REJECT
 DOMAIN,tunion-api.m.taobao.com,REJECT
-DOMAIN-SUFFIX,app-monitor.ele.me,REJECT
 DOMAIN-SUFFIX,client-api.ele.me,REJECT
 DOMAIN-SUFFIX,grand.ele.me,REJECT
 DOMAIN-SUFFIX,mobile-pubt.ele.me,REJECT
 DOMAIN-SUFFIX,newton-api.ele.me,REJECT
-DOMAIN,h-adashx.ut.ele.me,REJECT
 DOMAIN-SUFFIX,ut.ele.me,REJECT
 DOMAIN,wgo.mmstat.com,REJECT
 DOMAIN,log.mmstat.com,REJECT
@@ -63,29 +61,37 @@ DOMAIN-SUFFIX,alipay.com,DIRECT
 DOMAIN-SUFFIX,alipayobjects.com,DIRECT
 
 [Rewrite]
-# 剥离配置接口缓存协商头，确保响应体可被脚本正常净化
+# 剥离配置接口缓存协商头，确保服务端返回完整内容供脚本净化
 ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route header-del if-none-match If-None-Match
 ^https?:\/\/ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json header-del if-none-match If-None-Match if-modified-since If-Modified-Since
 
-# 拦截开屏配置路由、竖屏全屏开屏图与开屏视频（不碰店铺与菜品方图）
+# 拦截开屏配置路由、竖屏全屏开屏图与开屏视频
 ^https?:\/\/elemecdn\.com\/.+\/sitemap reject
 ^https?:\/\/fuss10\.elemecdn\.com\/.+\/w\/(?:640|750|1080|1125|1170|1179|1206|1290)\/h\/\d{3,4} reject
 ^https?:\/\/(?:nr-op|cube)\.elemecdn\.com\/[\w\/-]+\.(?:jpeg|jpg|png)\?x-oss-process=image\/resize,m_fill,w_(?:1\d{3}|6\d{2}|750),h_(?:1[2-9]\d{2}|2\d{3}|8\d{2})(?:\/|\/format,webp\/|$) reject
 ^https?:\/\/cube\.elemecdn\.com\/\w\/\w{2}\/\w+mp4\.mp4\? reject
+
+# 无内容的本地应答（开屏视频回空图、弹窗模板与监控上报回空 JSON）
 ^https?:\/\/fuss10\.elemecdn\.com\/.+?\.mp4(?:\?|$) reject-img
 ^https?:\/\/poplayer\.template\.alibaba\.com\/\w+\.json(?:\?|$) reject-dict
+^https?:\/\/(?:[\w-]+\.)?app-monitor\.ele\.me\/ reject-dict
 
 [Script]
-# 一、淘宝闪购「我的 → 更多功能 → 去广告设置」本地可视化设置面板
-http-request ^https?:\/\/shopping\.ele\.me\/tbpure\/save script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=true, timeout=10, tag=TaobaoFlashPure-Settings-Save
-http-request ^https?:\/\/shopping\.ele\.me\/tbpure\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=false, timeout=10, tag=TaobaoFlashPure-Settings
+# 一、「我的 → 更多功能 / 全部功能 → 去广告设置」本地可视化开关面板
+http-request ^https?:\/\/shopping\.ele\.me\/tbpure\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=true, timeout=10, tag=TaobaoFlashPure-Settings
 
-# 二、开屏、天降红包弹窗、冷启动弹窗预取、二楼活动、底栏换皮、购物车瀑布流与广告上报 0ms 本地秒回
-http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.(?:bootup\.screen\.data\.get|trigger\.(?:respond(?:\.v\d+)?|opportunity\.query)|secondfloor|bottomtab|cart\.feeds|miniapp\.popup)|card\.carddatarecallfacade\/.+?(?:%22|\")bizSource(?:%22|\")(?:%3A|:)(?:%22|\")app_popup(?:%22|\")|kbtcdp\.ele\.(?:feedback|batchfeedback)|notify\.marketbanneruserfeedback|playgame\.widget\.token\.query)|o2o\.ad(?:\.(?:exposure|click)\.get)?|life\.ad\.click\.get|eleme\.bulletin|taobao\.upp\.service\.gateway)(?:\/|\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=false, timeout=8, tag=TaobaoFlashPure-LocalMock
-http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|etao\.noah\.query\/.*tao_splash|fliggy\.crm\.screen\.(?:allresource|predict)|alimama\.etao\.config\.query\/.+?etao_advertise|film\.mtopadvertiseapi\.queryadvertise|taobao\.(?:wireless\.home\.splash|cloudvideo\.video\.query)) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=false, timeout=8, tag=TaobaoFlashPure-TaobaoMock
+# 二、开屏、弹窗、二楼、底栏换皮、购物车瀑布流与广告上报 0ms 本地秒回
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=false, timeout=8, tag=TaobaoFlashPure-SplashMock
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.respond(?:\.v\d+)?\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=false, timeout=8, tag=TaobaoFlashPure-TriggerMock
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.opportunity\.query\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=false, timeout=8, tag=TaobaoFlashPure-OpportunityMock
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.card\.carddatarecallfacade\/.+?%22bizSource%22%3A%22app_popup%22 script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=false, timeout=8, tag=TaobaoFlashPure-PopupMock
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.(?:secondfloor|cart\.feeds)\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=false, timeout=8, tag=TaobaoFlashPure-FloorCartMock
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bottomtab\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=false, timeout=8, tag=TaobaoFlashPure-BottomTabMock
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:o2o\.ad(?:\.(?:exposure|click)\.get)?|life\.ad\.click\.get|alsc\.kbtcdp\.ele\.(?:feedback|batchfeedback)|alsc\.notify\.marketbanneruserfeedback|alsc\.playgame\.widget\.token\.query|alsc\.eleme\.miniapp\.popup|eleme\.bulletin|taobao\.upp\.service\.gateway)\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=false, timeout=8, tag=TaobaoFlashPure-AdReportMock
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|etao\.noah\.query\/.*tao_splash|fliggy\.crm\.screen\.(?:allresource|predict)|alimama\.etao\.config\.query\/.+?etao_advertise|film\.mtopadvertiseapi\.queryadvertise|taobao\.(?:wireless\.home\.splash|cloudvideo\.video\.query)) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=false, timeout=8, tag=TaobaoFlashPure-TaobaoMock
 
-# 三、核心动态业务接口与静态容灾通道净化
-http-response ^https?:\/\/(?:alsc-config\.ele\.me\/api\/config\/app\/route|ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json|(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.(?:(?:collection\.)?homepagev\d+(?:\.static)?)|personal\.queryminecenter|homepage\.kingkong\.querykingkongs|waimai\.(?:victoria|jarvis)\.abtest\.app\.query|trade\.query\.bag|upp\.tbet\.send|notify\.(?:querymisthomecenterbyuserid|msgcenter(?:first|second)pageinfo))|hasee\.pizzaservice\.getresourcesdata|ele\.rights\.(?:page|component)\.recall|trade\.query\.bag))(?:\/|\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=true, timeout=10, tag=TaobaoFlashPure-Core
+# 三、首页、我的、消息、权益与配置等核心接口净化
+http-response ^https?:\/\/(?:alsc-config\.ele\.me\/api\/config\/app\/route|ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json|(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev\d+(?:\.static|\.meishi)?|personal\.(?:queryminecenter(?:feeds)?|collectminecenterfeeds)|homepage\.kingkong\.querykingkongs|waimai\.(?:victoria|jarvis)\.abtest\.app\.query|upp\.tbet\.send|notify\.(?:querymisthomecenterbyuserid|msgcenter(?:first|second)pageinfo))|hasee\.pizzaservice\.getresourcesdata|ele\.rights\.(?:page|component)\.recall))(?:\/|\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=2, requires-body=true, timeout=10, tag=TaobaoFlashPure-Core
 
 [MitM]
-hostname = waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-buy2.ele.me, trade.ele.me, rsc-api.ele.me, alsc-config.ele.me, ele-jarvis.oss-cn-shanghai.aliyuncs.com, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com
+hostname = waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-buy2.ele.me, trade.ele.me, rsc-api.ele.me, alsc-config.ele.me, ele-jarvis.oss-cn-shanghai.aliyuncs.com, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, app-monitor.ele.me, *.app-monitor.ele.me
