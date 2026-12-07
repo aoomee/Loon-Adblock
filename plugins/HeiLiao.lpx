@@ -13,7 +13,7 @@
 
 [Script]
 # 全站 HTML 净化：移除官方公告、入口引用块、推广区块、评论区与播放器广告，注入兜底样式与脚本
-http-response ^https?:\/\/(?:www\.)?heiliao\.com\/(?!(?:static|usr|cdn-cgi)\/)(?!.*\.(?:js|css|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|mp4|m3u8|ts|map|json)(?:\?|$)) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/HeiLiao.loon.js?v=1, requires-body=true, timeout=10, tag=黑料网HTML净化
+http-response ^https?:\/\/(www\.)?heiliao\.com\/(\?|$|archives|category|tag|search|hot_search|page|plate|special|topic|index|user) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/HeiLiao.loon.js?v=2, requires-body=true, timeout=10, tag=HeiLiao-Clean
 
 [MitM]
 hostname = heiliao.com, www.heiliao.com

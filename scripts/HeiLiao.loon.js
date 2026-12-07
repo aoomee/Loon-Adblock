@@ -17,13 +17,13 @@
         break;
       }
     }
-    if (!/text\/html/i.test(contentType)) {
+    if (contentType && !/text\/html/i.test(contentType)) {
       $done({});
       return;
     }
 
     var body = $response.body;
-    if (!body || body.indexOf("<") === -1) {
+    if (!body || !/<(?:!doctype|html|head|body)\b/i.test(body)) {
       $done({});
       return;
     }
