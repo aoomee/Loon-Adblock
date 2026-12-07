@@ -1,0 +1,91 @@
+#!name = 淘宝闪购去广告
+#!desc = 淘宝闪购 / 饿了么去广告、界面精简，内置「我的 → 更多功能 → 去广告设置」可视化首页按钮开关。
+#!author = Hey-sayiwanna
+#!homepage = https://github.com/aoomee/Loon-Adblock
+#!icon = https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/taobaoflash.png
+#!tag = 去广告
+#!system = iOS,iPadOS
+#!date = 2026-12-07
+#!loon_version = 3.2.1
+
+[Rule]
+# 阻断 QUIC 与已纳入 MitM 的核心网关 443 非 HTTPS 私有长连接（ACCS / TNET），不扩大到整个 ele.me
+AND,((DOMAIN-SUFFIX,ele.me),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,elemecdn.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,alicdn.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,aliyuncs.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,waimai-guide.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,mtop.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,shopping.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,alsc-buy2.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,trade.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,rsc-api.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,alsc-config.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+
+# 阿里系 AMDC / HTTPDNS 私有调度、O2O 广告图 CDN 与联盟监控埋点拦截
+DOMAIN,o2oad.elemecdn.com,REJECT
+DOMAIN,amdc.m.ele.me,REJECT
+DOMAIN,amdc.m.taobao.com,REJECT
+DOMAIN,amdc.alibabachengdun.com,REJECT
+DOMAIN,httpdns.alicdn.com,REJECT
+DOMAIN,ossgw.alicdn.com,REJECT
+DOMAIN,ems.youku.com,REJECT
+DOMAIN,hudong.alicdn.com,REJECT
+DOMAIN,tunion-api.m.taobao.com,REJECT
+DOMAIN-SUFFIX,app-monitor.ele.me,REJECT
+DOMAIN-SUFFIX,client-api.ele.me,REJECT
+DOMAIN-SUFFIX,grand.ele.me,REJECT
+DOMAIN-SUFFIX,mobile-pubt.ele.me,REJECT
+DOMAIN-SUFFIX,newton-api.ele.me,REJECT
+DOMAIN,h-adashx.ut.ele.me,REJECT
+DOMAIN-SUFFIX,ut.ele.me,REJECT
+DOMAIN,wgo.mmstat.com,REJECT
+DOMAIN,log.mmstat.com,REJECT
+DOMAIN,loggw-ex.alipay.com,REJECT
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+DOMAIN,adashbc.ut.taobao.com,REJECT
+DOMAIN,adashxgc.ut.taobao.com,REJECT
+DOMAIN,m-adash.m.taobao.com,REJECT
+
+# 业务、图片与安全风控域名直连快速通道
+DOMAIN-SUFFIX,ele.me,DIRECT
+DOMAIN-SUFFIX,elemecdn.com,DIRECT
+DOMAIN-SUFFIX,taobao.com,DIRECT
+DOMAIN-SUFFIX,alicdn.com,DIRECT
+DOMAIN-SUFFIX,aliyuncs.com,DIRECT
+DOMAIN-SUFFIX,aliapp.org,DIRECT
+DOMAIN-SUFFIX,alibabachengdun.com,DIRECT
+DOMAIN-SUFFIX,alipay.com,DIRECT
+DOMAIN-SUFFIX,alipayobjects.com,DIRECT
+
+[Rewrite]
+# 剥离配置接口缓存协商头，确保响应体可被脚本正常净化
+^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route header-del if-none-match If-None-Match
+^https?:\/\/ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json header-del if-none-match If-None-Match if-modified-since If-Modified-Since
+
+# 拦截开屏配置路由、竖屏全屏开屏图与开屏视频（不碰店铺与菜品方图）
+^https?:\/\/elemecdn\.com\/.+\/sitemap reject
+^https?:\/\/fuss10\.elemecdn\.com\/.+\/w\/(?:640|750|1080|1125|1170|1179|1206|1290)\/h\/\d{3,4} reject
+^https?:\/\/(?:nr-op|cube)\.elemecdn\.com\/[\w\/-]+\.(?:jpeg|jpg|png)\?x-oss-process=image\/resize,m_fill,w_(?:1\d{3}|6\d{2}|750),h_(?:1[2-9]\d{2}|2\d{3}|8\d{2})(?:\/|\/format,webp\/|$) reject
+^https?:\/\/cube\.elemecdn\.com\/\w\/\w{2}\/\w+mp4\.mp4\? reject
+^https?:\/\/fuss10\.elemecdn\.com\/.+?\.mp4(?:\?|$) reject-img
+^https?:\/\/poplayer\.template\.alibaba\.com\/\w+\.json(?:\?|$) reject-dict
+
+[Script]
+# 一、淘宝闪购「我的 → 更多功能 → 去广告设置」本地可视化设置面板
+http-request ^https?:\/\/shopping\.ele\.me\/tbpure\/save script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=true, timeout=10, tag=TaobaoFlashPure-Settings-Save
+http-request ^https?:\/\/shopping\.ele\.me\/tbpure\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=false, timeout=10, tag=TaobaoFlashPure-Settings
+
+# 二、开屏、天降红包弹窗、冷启动弹窗预取、二楼活动、底栏换皮、购物车瀑布流与广告上报 0ms 本地秒回
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.(?:bootup\.screen\.data\.get|trigger\.(?:respond(?:\.v\d+)?|opportunity\.query)|secondfloor|bottomtab|cart\.feeds|miniapp\.popup)|card\.carddatarecallfacade\/.+?(?:%22|\")bizSource(?:%22|\")(?:%3A|:)(?:%22|\")app_popup(?:%22|\")|kbtcdp\.ele\.(?:feedback|batchfeedback)|notify\.marketbanneruserfeedback|playgame\.widget\.token\.query)|o2o\.ad(?:\.(?:exposure|click)\.get)?|life\.ad\.click\.get|eleme\.bulletin|taobao\.upp\.service\.gateway)(?:\/|\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=false, timeout=8, tag=TaobaoFlashPure-LocalMock
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|etao\.noah\.query\/.*tao_splash|fliggy\.crm\.screen\.(?:allresource|predict)|alimama\.etao\.config\.query\/.+?etao_advertise|film\.mtopadvertiseapi\.queryadvertise|taobao\.(?:wireless\.home\.splash|cloudvideo\.video\.query)) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=false, timeout=8, tag=TaobaoFlashPure-TaobaoMock
+
+# 三、核心动态业务接口与静态容灾通道净化
+http-response ^https?:\/\/(?:alsc-config\.ele\.me\/api\/config\/app\/route|ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json|(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.(?:(?:collection\.)?homepagev\d+(?:\.static)?)|personal\.queryminecenter|homepage\.kingkong\.querykingkongs|waimai\.(?:victoria|jarvis)\.abtest\.app\.query|trade\.query\.bag|upp\.tbet\.send|notify\.(?:querymisthomecenterbyuserid|msgcenter(?:first|second)pageinfo))|hasee\.pizzaservice\.getresourcesdata|ele\.rights\.(?:page|component)\.recall|trade\.query\.bag))(?:\/|\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js, requires-body=true, timeout=10, tag=TaobaoFlashPure-Core
+
+[MitM]
+hostname = waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-buy2.ele.me, trade.ele.me, rsc-api.ele.me, alsc-config.ele.me, ele-jarvis.oss-cn-shanghai.aliyuncs.com, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com
