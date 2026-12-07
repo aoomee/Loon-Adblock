@@ -1,20 +1,21 @@
-#!name = 拼多多去广告与界面极致精简
-#!desc = v2-Loon：同时接管标准版与长辈版首页（/homepage/hub 与 /homepage/hub/elder），去除首页顶部「多多买菜」「百亿补贴」、大促领券横幅、限时秒杀金刚区与搜索框预填广告词；保留正常商品瀑布流刷新与翻页；底栏默认仅留「首页·聊天·个人中心」，彻底清空聊天页与个人中心底部商品推荐流及娱乐图标排。
+#!name = 拼多多去广告
+#!desc = 拼多多去广告、底栏与首页精简、个人中心净化（兼容长辈版）。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/aoomee/Loon-Adblock
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PinDuoDuo.png
 #!tag = 去广告
 #!date = 2026-12-07
 #!loon_version = 3.2.1
 
 [Argument]
-keep_chat = switch, true, false, tag = 保留底栏聊天, desc = 开启保留「首页·聊天·个人中心」3 栏（默认），关闭仅留「首页·个人中心」2 栏
-keep_cat_tab = switch, false, true, tag = 保留底栏分类, desc = 关闭不显示底栏「分类」（默认），开启恢复「分类」入口
-clean_top_opts = select, "仅去图标", "仅留推荐", "保持原样", tag = 精简首页顶栏, desc = 仅去图标=保留清爽文字分类去促销图标（默认）；仅留推荐=去掉全部分类仅留推荐
-hide_icon_set = switch, true, false, tag = 隐藏首页金刚区, desc = 隐藏首页「限时秒杀·多多买菜·9块9特卖…」营销图标排（默认开）
-hide_banners = switch, true, false, tag = 隐藏大促横幅与补贴栏, desc = 去除首页「多多买菜」横卡、大促横幅、新人专区与搜索框预填广告词（默认开）
-keep_subsidy = switch, false, true, tag = 保留百亿补贴入口, desc = 关闭隐藏首页「百亿补贴」横卡让首屏直出商品流（默认），开启则保留
-clean_personal = switch, true, false, tag = 精简个人中心, desc = 去除「省钱月卡」、果园/牧场/视频/短剧等娱乐栏与底部推荐瀑布流（默认开）
-clean_feed_ad = switch, true, false, tag = 去除信息流广告, desc = 仅剔除显式广告角标与非商品活动横幅，保留正常商品刷新与翻页（默认开）
+keep_chat = switch, true, false, tag = 保留底栏聊天, desc = 底栏保留「聊天」入口
+keep_cat_tab = switch, false, true, tag = 保留底栏分类, desc = 底栏保留「分类」入口
+clean_top_opts = select, "仅去图标", "仅留推荐", "保持原样", tag = 精简首页顶栏, desc = 首页顶部分类栏显示模式
+hide_icon_set = switch, true, false, tag = 隐藏首页金刚区, desc = 隐藏首页营销图标排
+hide_banners = switch, true, false, tag = 隐藏大促横幅, desc = 去除首页买菜横卡、大促横幅与搜索预填词
+keep_subsidy = switch, false, true, tag = 保留百亿补贴, desc = 首页保留「百亿补贴」入口
+clean_personal = switch, true, false, tag = 精简个人中心, desc = 去除月卡横幅、娱乐图标与底部推荐流
+clean_feed_ad = switch, true, false, tag = 去除信息流广告, desc = 剔除显式广告卡，保留正常商品流
 
 [Rule]
 # 阻断 QUIC 与 Titan 私有长连接 / WebSocket 隧道（含裸 IP /ngrtt/ 升级），强制个人中心与订单接口回退标准 HTTPS

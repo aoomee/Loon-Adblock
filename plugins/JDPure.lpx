@@ -1,15 +1,16 @@
-#!name = 京东去广告与界面极致精简
-#!desc = v18-Loon：三个开关——首页顶栏保留「特价」（默认开）、保留「新品」（默认关）、「我的」页保留钱包（默认关），也可在京东「我的 → 设置 → 去广告设置」里修改；其余功能默认开启。已合并商品页隐藏「直播讲解」浮窗并拦截直播详情接口与拉流域名。商品页去「红包即将过期」黄条和分享键「领福利」；特价、新品直达商品流；去首页图标、搜索热榜、秒送常点、购物页顶部图标与下单返现悬浮窗、外卖插播横幅与每日赚钱栏、我的页工具气泡与秒送券；消息页「优惠」「互动」置空。京东和京东外卖 App 均生效。底栏「逛」为主程序写死，无法去除。
+#!name = 京东去广告
+#!desc = 京东 / 京东外卖去广告、界面精简、隐藏商品页直播讲解与阻断直播拉流。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/aoomee/Loon-Adblock
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
 #!tag = 去广告
 #!date = 2026-12-07
 #!loon_version = 3.2.1
 
 [Argument]
-top_keep_tejia = switch, true, false, tag = 顶栏保留特价, desc = 首页顶栏保留「特价」（默认开），关闭后就没有特价页
-top_keep_new = switch, false, true, tag = 顶栏保留新品, desc = 首页顶栏加上「新品」（默认关）
-keep_wallet = switch, false, true, tag = 我的保留钱包, desc = 京东和京东外卖「我的」页保留钱包栏（白条 / 金条 / 银行卡 / 钱包，默认关）
+top_keep_tejia = switch, true, false, tag = 顶栏保留特价, desc = 首页顶栏保留「特价」入口
+top_keep_new = switch, false, true, tag = 顶栏保留新品, desc = 首页顶栏保留「新品」入口
+keep_wallet = switch, false, true, tag = 我的保留钱包, desc = 「我的」页保留钱包栏
 
 [Rule]
 # 仅在已纳入 MITM 的核心 API 网关上阻断 443 私有非 TLS 长连接（api-ai.jd.com 不拦截；严禁扩大到整个 jd.com）
