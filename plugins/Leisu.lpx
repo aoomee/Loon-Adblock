@@ -1,5 +1,5 @@
 #!name = 雷速体育去广告
-#!desc = 移除雷速体育开屏与评论区广告。
+#!desc = 移除雷速体育开屏、评论区广告与第三方广告域名。
 #!author = 树先生
 #!homepage = https://github.com/aoomee/Loon-Adblock
 #!icon = https://raw.githubusercontent.com/ishowshu/loon/main/icon/leisu.png
@@ -26,12 +26,14 @@ DOMAIN, sdk-config.tanx.com, REJECT
 DOMAIN, adsmartget.datads.cn, REJECT
 DOMAIN, api-access.pangolin-sdk-toutiao-b.com, REJECT
 DOMAIN, api-access.pangolin-sdk-toutiao.com, REJECT
-DOMAIN-suffix, anythinktech.com, REJECT
+DOMAIN-SUFFIX, anythinktech.com, REJECT
 DOMAIN, tnc3-alisc1.zijieapi.com, REJECT
 DOMAIN, v2mi.gdt.qq.com, REJECT
-DOMAIN-suffix, pglstatp-toutiao.com, REJECT
+DOMAIN-SUFFIX, pglstatp-toutiao.com, REJECT
 DOMAIN, pgdt.ugdtimg.com, REJECT
 DOMAIN, mi.gdt.qq.com, REJECT
+DOMAIN, xadsmartget.adgain.cn, REJECT
+DOMAIN-SUFFIX, optaim.com, REJECT
 
 AND,((USER-AGENT,"leisu*"),(URL-REGEX,"^https:\/\/img1\.360buyimg\.com\/pop\/jfs\/t1")),REJECT-DICT
 AND,((USER-AGENT,"leisu*"),(URL-REGEX,"^https:\/\/s3plus\.meituan\.net\/")),REJECT-DICT

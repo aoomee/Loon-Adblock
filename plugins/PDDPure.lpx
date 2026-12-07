@@ -1,5 +1,5 @@
 #!name = 拼多多去广告
-#!desc = 拼多多去广告、底栏与首页精简、个人中心净化（兼容长辈版）。
+#!desc = 拼多多去广告、底栏与首页精简、个人中心净化、可选隐藏商品页问一问（兼容长辈版）。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/aoomee/Loon-Adblock
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PinDuoDuo.png
@@ -14,25 +14,51 @@ clean_top_opts = select, "仅去图标", "仅留推荐", "保持原样", tag = �
 hide_icon_set = switch, true, false, tag = 隐藏首页金刚区, desc = 隐藏首页营销图标排
 hide_banners = switch, true, false, tag = 隐藏大促横幅, desc = 去除首页买菜横卡、大促横幅与搜索预填词
 keep_subsidy = switch, false, true, tag = 保留百亿补贴, desc = 首页保留「百亿补贴」入口
-clean_personal = switch, true, false, tag = 精简个人中心, desc = 去除月卡横幅、娱乐图标与底部推荐流
+clean_personal = switch, true, false, tag = 精简个人中心, desc = 去除月卡横幅、过期券红包、娱乐图标与底部推荐流
 clean_feed_ad = switch, true, false, tag = 去除信息流广告, desc = 剔除显式广告卡，保留正常商品流
+hide_ai = switch, false, true, tag = 隐藏商品页问一问, desc = 隐藏商品页右下角「问一问」AI 助手按钮
 
 [Rule]
-# 阻断 QUIC 与 Titan 私有长连接 / WebSocket 隧道（含裸 IP /ngrtt/ 升级），强制个人中心与订单接口回退标准 HTTPS
+# 阻断 QUIC 与 Titan 私有长连接 / WebSocket 隧道（含裸 IP /ngrtt/ 升级），强制回退标准 HTTPS
 AND,((DOMAIN-SUFFIX,pinduoduo.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN-SUFFIX,yangkeduo.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,pinduoduo.net),(PROTOCOL,QUIC)),REJECT
 DOMAIN,titan.pinduoduo.com,REJECT-NO-DROP
 DOMAIN,titan-mt.pinduoduo.com,REJECT-NO-DROP
 DOMAIN,titan.yangkeduo.com,REJECT-NO-DROP
+DOMAIN,titan-a.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-b.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-c.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-im.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-v2.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,titan-im.yangkeduo.com,REJECT-NO-DROP
+DOMAIN,titan-mt.yangkeduo.com,REJECT-NO-DROP
+DOMAIN,longlink.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,quic.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,api-ipv6.pinduoduo.com,REJECT-NO-DROP
+DOMAIN,api-ipv6.yangkeduo.com,REJECT-NO-DROP
 DOMAIN,xg.pinduoduo.com,REJECT-NO-DROP
 URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+\/ngrtt\/,REJECT-NO-DROP
 
-# 拼多多私有 HTTPDNS 秒拒，消除后台高频连接重试
+# 拼多多私有 HTTPDNS 与新版裸 IP 加密通道秒拒
 IP-CIDR,114.110.96.0/23,REJECT-NO-DROP,no-resolve
 IP-CIDR,101.35.204.35/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,101.35.212.35/32,REJECT-NO-DROP,no-resolve
 AND,((URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/d\d?\?),(USER-AGENT,*pinduoduo*)),REJECT-NO-DROP
 AND,((URL-REGEX,^http:\/\/\[[0-9a-fA-F:]+\](?:\/v?\d+)?\/d\d?\?),(USER-AGENT,*pinduoduo*)),REJECT-NO-DROP
+URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/d[0-9]+(?:\?|$),REJECT-NO-DROP
+URL-REGEX,^http:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/d[0-9]+(?:\?|$),REJECT-NO-DROP
+IP-CIDR,81.69.130.131/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,81.69.130.121/32,REJECT-NO-DROP,no-resolve
+
+# 拦截 Titan 私有协议裸 TCP 80/443 直连（仅拦拼多多域名与网关网段的非 HTTP/HTTPS 连接）
+AND,((DOMAIN-SUFFIX,pinduoduo.com),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,yangkeduo.com),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,pinduoduo.net),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((IP-CIDR,36.152.46.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((IP-CIDR,117.185.242.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((IP-CIDR,117.185.244.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((IP-CIDR,183.194.214.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 
 # 埋点、APM 性能日志与营销预推流秒断
 DOMAIN,th.pinduoduo.com,REJECT-NO-DROP
@@ -63,11 +89,11 @@ DOMAIN-SUFFIX,pddugc.com,DIRECT
 ^https?:\/\/m\.pinduoduo\.net\/(?:vlayer_tab_popup\.html|mhu_lucky_prefetch\.json) reject-dict
 
 # 搜索热词推广、聊天页商品推荐、个人中心/订单/收藏底部商品推荐瀑布流与评价催促弹窗 0ms 秒空
-^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/(?:search_hotquery|api\/(?:zaire_biz\/chat\/resource\/get_list_data|caterham\/v\d+\/query\/(?:new_chat_group|personal|my_order_group|order_express_group|order_detail_group|likes)(?:_elder)?|aristotle\/(?:unrated_order_for_unreceived_tab|query_order_list_tabs_element)|engels\/(?:reviews\/require\/append|wait\/receive\/review)|brand-olay\/goods_detail\/bybt_guide|buffon\/nasus\/recommend|alexa\/goods\/back_up|phantom\/gbdbpdv\/extra|manufacturer\/cross\/shortcut\/list|dunkirk\/liveactivity\/push\/create\/url\/report))(?:\?|$) reject-dict
+^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/(?:search_hotquery|api\/(?:zaire_biz\/chat\/resource\/get_list_data|caterham\/v\d+\/query\/(?:new_chat_group|personal|my_order_group|order_express_group|order_detail_group|likes)(?:_elder)?|aristotle\/(?:unrated_order_for_unreceived_tab|query_order_list_tabs_element)|engels\/(?:reviews\/require\/append|wait\/receive\/review)|brand-olay\/goods_detail\/bybt_guide|buffon\/nasus\/recommend|alexa\/goods\/back_up|phantom\/gbdbpdv\/extra|manufacturer\/cross\/shortcut\/list|tyrion\/arec_list|dunkirk\/liveactivity\/push\/create\/url\/report))(?:\?|$) reject-dict
 
 [Script]
 # 接管拼多多标准版与长辈版首页（/homepage/hub、/elder、/refresh）、底栏/顶栏、个人中心、商品流与订单页净化
-http-response ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+)|order\/|search(?:\?|$))|mobile\.yangkeduo\.com\/proxy\/api\/api\/express\/post\/waybill\/red_packet\/goods_list)(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js, requires-body=true, timeout=10, tag=PDDPure-Core, argument=[{keep_chat},{keep_cat_tab},{clean_top_opts},{hide_icon_set},{hide_banners},{keep_subsidy},{clean_personal},{clean_feed_ad}]
+http-response ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+)|order\/|search(?:\?|$))|mobile\.yangkeduo\.com\/proxy\/api\/api\/express\/post\/waybill\/red_packet\/goods_list)(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js, requires-body=true, timeout=10, tag=PDDPure-Core, argument=[{keep_chat},{keep_cat_tab},{clean_top_opts},{hide_icon_set},{hide_banners},{keep_subsidy},{clean_personal},{clean_feed_ad},{hide_ai}]
 
 [MitM]
 hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net

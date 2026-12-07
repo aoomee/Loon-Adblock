@@ -1,5 +1,5 @@
 // PDDPure.loon.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna, Loon 适配版)
-// 基于 PDDPure.v2.js 适配 Loon：兼容 Loon [Argument] 对象传参（boolean 开关与 select 选项）及传统字符串参数
+// 基于 PDDPure.v3.js 适配 Loon：兼容 Loon [Argument] 对象传参（boolean 开关与 select 选项）及传统字符串参数
 (() => {
   if (typeof $response === "undefined" || !$response || typeof $response.body !== "string" || $response.body.length < 2) {
     return $done({});
@@ -16,7 +16,8 @@
     hide_banners: 1,
     keep_subsidy: 0,
     clean_personal: 1,
-    clean_feed_ad: 1
+    clean_feed_ad: 1,
+    hide_ai: 0
   };
   const ARG_MAP = {
     "保留底栏聊天": "keep_chat", keep_chat: "keep_chat",
@@ -26,7 +27,8 @@
     "隐藏大促横幅与补贴栏": "hide_banners", hide_banners: "hide_banners",
     "保留百亿补贴入口": "keep_subsidy", keep_subsidy: "keep_subsidy",
     "精简个人中心": "clean_personal", clean_personal: "clean_personal",
-    "去除信息流广告": "clean_feed_ad", clean_feed_ad: "clean_feed_ad"
+    "去除信息流广告": "clean_feed_ad", clean_feed_ad: "clean_feed_ad",
+    "隐藏商品页问一问": "hide_ai", hide_ai: "hide_ai"
   };
   const TOP_OPT_MAP = {
     "保持原样": 0,
@@ -122,6 +124,12 @@
         );
         return $done({ body: stringifySafe(quickObj) });
       }
+    }
+
+    // 商品详情页大响应快速预检：没有要删的字段时直接放行，不解析、不重写
+    if (url.includes("/api/oak/integration/render")) {
+      const needAi = args.hide_ai && rawBody.includes('"ai_entrance"');
+      if (!needAi && !/"(?:bottom_section_list|bottom_section|float_info)"/.test(rawBody)) return $done({});
     }
 
     const obj = parseSafe(rawBody);
@@ -311,7 +319,8 @@
         for (const k of [
           "monthly_card_entrance", "personal_center_style_v2_vo",
           "activity_section", "floating_window", "marketing_banner_vo",
-          "irregular_banner", "new_user_zone", "recommend_header"
+          "irregular_banner", "new_user_zone", "recommend_header",
+          "personal_banner"
         ]) {
           if (k in obj) { delete obj[k]; modified = true; }
           if (obj.result && k in obj.result) { delete obj.result[k]; modified = true; }
@@ -326,7 +335,7 @@
             delete target.icon_set.service_section;
             modified = true;
           }
-          if (Array.isArray(target.icon_set.top_personal_icons)) {
+          if (Array.isArray(target.icon_set.top_personal_icons) && target.icon_set.top_personal_icons.length > 0) {
             const junkNames = /(果园|牧场|视频|消消乐|短剧|火车票|买菜|抽奖|领现金|省钱月卡|大转盘|免单)/;
             target.icon_set.top_personal_icons = target.icon_set.top_personal_icons
               .filter((ic) => ic && !junkNames.test(String(ic.title || ic.name || "")))
@@ -361,6 +370,12 @@
           delete obj.ui.live_section.float_info;
           modified = true;
         }
+      }
+      // 商品页右下角「问一问」AI 助手按钮，开关开启时移除
+      if (args.hide_ai && obj.control && typeof obj.control === "object" && "ai_entrance" in obj.control) {
+        delete obj.control.ai_entrance;
+        obj.control.ai_assistant_enable = false;
+        modified = true;
       }
     } else if (url.includes("/api/aristotle/order_list_v")) {
       if (Array.isArray(obj.orders)) {
