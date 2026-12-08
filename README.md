@@ -36,5 +36,6 @@
 | [**黑料网**](./plugins/HeiLiao.lpx) | 清理官方公告、入口卡、侧栏页脚引流、文章推广与评论区，过滤播放器广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FHeiLiao.lpx) |
 | [**91Porn**](./plugins/91Porn.lpx) | 过滤横幅与侧栏广告，跳过视频片头广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2F91Porn.lpx) |
 | [**GitHub**](./plugins/GitHub.lpx) | 优化请求头，缓解拉取限制 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FGitHub.lpx) |
+| [**Telegram 外链跳转**](./plugins/TelegramRedirect.lpx) | 将 Telegram 外链直接跳转至指定第三方客户端打开 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FTelegramRedirect.lpx) |
 
 </div>
