@@ -1,93 +1,91 @@
-// JDPure.loon.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (Hey-sayiwanna, Loon 适配版)
-// 基于 JDPure.v17.js 适配 Loon：
-// 1. 兼容 Loon 插件 [Argument] 传入的对象参数与布尔开关（true/false），同时保留字符串参数兼容（Surge/Loon 通用）
-// 2. 自动识别运行环境（Loon / Surge），在京东「设置 → 去广告设置」页面显示对应文案
-// 整个脚本包在 try 里：任何意外都直接放行原响应，绝不阻塞 App 请求
+// JDPure.v18.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (Hey-sayiwanna)
+// v18（钱包开关修复）：补齐京东 16.2 新架构三合一钱包楼层（threeInOneFloor_v26 / jdmine_threeInOneFloor_v26）识别与本地楼层缓存关闭；
+//      设置页保存与恢复默认改为 URL 参数 + 请求体双通道（兼容 QX bodyBytes 与 echo-response）并校验读写回显，彻底解决钱包开了关不掉的问题
+// v18（含 Loon 兼容）：新增 Loon 插件（JDPure.plugin）与 Quantumult X 原生兼容：支持 Loon 的对象型 $argument 开关绑定、$loon 平台识别与 $persistentStore.write(null, key) 标准重置删除；Surge 与 Quantumult X 行为不变
+// v18：同一份脚本兼容 Quantumult X（JDPure.qx.conf）：本地存储走 $prefs，设置页 / 本地应答按 QX 的 $done 格式返回；
+//      Surge 里 Map Local 本地应答的几个弹窗 / 角标 / 搜索框推广接口，QX 里改由本脚本按同样内容应答。Surge 下行为不变
+// v17：新增开关「我的页保留钱包」（默认关）：打开后京东「我的」的钱包栏（白条 / 金条 / 银行卡 / 钱包）和京东外卖「我的」的钱包楼层原样保留
+// v16：京东外卖 App 首页顶部「钓个外卖」横条和「超级补贴」恢复原样（v15 的空楼层占位会多出一条白条），京东 App 秒送页照旧去掉
+// v15：修京东外卖 App 首页第一家店被筛选栏盖住（外卖首页顶部楼层删空后 App 排版算错，现在留一个内容为空的楼层占位）
+// v14：新品页连分页懒加载的楼层也一起藏（页面数据里的 paginationFlrs 名单）；外卖首页 / 翻页、搜索热榜先看有没有要去的东西，没有就不解析；
+//      模块里把商品曝光 / 广告点击上报（sh.jd.com、ccc-x.jd.com）本地回成功，jddebug.com 探测域名直接解析到 0.0.0.0，不再等 DNS 超时
+// v13：商品页去底部「您有 1 个红包即将过期」黄条（wareBusiness 的 BottomTipBar）和分享键上的「领福利」气泡（queryWechatDomainActivity_jsf）；
+//      新品页改成「只藏不删」：v12 把楼层从页面数据里删掉，和服务器先渲染好的页面对不上，商品流顶上的分类就只剩文字了；
+//      现在页面数据只去悬浮广告，其余楼层用样式藏起来；秒送购物页去右下角「下单返现」悬浮窗；
+//      商品详情请求去掉 available-dictionary 头（模块里），服务器就不会回 Surge 解不开的字典压缩（dcb），脚本才处理得到
+// v12：外卖「我的」去「每日赚钱 · 超级月卡 · 领券中心 · 亲密卡 · 签到领券」一排；
+//      首页顶栏「特价」「新品」直接打开商品页，不再套多分栏容器（顶部「推荐 / 特价二手」「新品推荐 / 新奇集市…」那排没了）；
+//      新品页只留商品流，去掉新发布 / 十点抢新 / 尖货抽签 / 天天领红包和悬浮广告；
+//      秒送翻页接口 hours_feeds_page 也去插播横幅；
+//      试关京东私有加密通道（basicConfig JDCronet 开关）：外卖往下滑时翻页请求先走私有通道被拒、要等十来秒才改走 HTTPS，就是「加载中」卡住的原因
+// v11：只剩两个开关（顶栏保留「特价」「新品」），首页图标、特价分栏、搜索热榜、秒送常点 / 购物页图标 / 外卖横条全去，按 functionId 分发
+// 整个脚本包在 try 里：任何意外都直接放行原响应，绝不让 Surge 干等到超时（那样 App 会卡住）
 function jdpure() {
-  const IS_LOON = typeof $loon !== "undefined";
-  const CLIENT = IS_LOON ? "Loon" : "Surge";
-  const PARAM_LABEL = IS_LOON ? "Loon 插件参数" : "Surge 模块参数";
-
   const url = ($request && $request.url) || "";
-  const ua = (() => {
-    const h = ($request && $request.headers) || {};
-    for (const k of Object.keys(h)) if (k.toLowerCase() === "user-agent") return String(h[k]);
-    return "";
-  })();
+  const ua = (() => { const h = ($request && $request.headers) || {}; for (const k of Object.keys(h)) if (k.toLowerCase() === "user-agent") return String(h[k]); return ""; })();
 
-  // 1. 开关：插件/模块参数 → 京东「设置 → 去广告设置」里保存的值（优先）
+  // 1. 开关：Surge 参数 → 京东「设置 → 去广告设置」里保存的值（优先）
   const args = { top_keep_tejia: 1, top_keep_new: 0, keep_wallet: 0 };
-  const ARG_MAP = {
-    "顶栏保留特价": "top_keep_tejia",
-    "顶栏保留新品": "top_keep_new",
-    "我的保留钱包": "keep_wallet",
-    top_keep_tejia: "top_keep_tejia",
-    top_keep_new: "top_keep_new",
-    keep_wallet: "keep_wallet"
-  };
-  const parseBool = (v) => {
-    if (typeof v === "boolean") return v ? 1 : 0;
-    if (typeof v === "number") return v ? 1 : 0;
-    if (typeof v === "string") {
-      const s = v.trim();
-      if (!s || s.startsWith("{") || s.startsWith("${")) return null;
-      const lower = s.toLowerCase();
-      if (lower === "true" || lower === "on" || lower === "yes") return 1;
-      if (lower === "false" || lower === "off" || lower === "no") return 0;
-      const n = Number(s);
-      if (!Number.isNaN(n)) return n ? 1 : 0;
+  const ARG_MAP = { "顶栏保留特价": "top_keep_tejia", "顶栏保留新品": "top_keep_new", top_keep_tejia: "top_keep_tejia", top_keep_new: "top_keep_new", "我的保留钱包": "keep_wallet", keep_wallet: "keep_wallet" };
+  const IS_LOON = typeof $loon !== "undefined";
+  const IS_QX = !IS_LOON && (typeof $task !== "undefined" || (typeof $prefs !== "undefined" && typeof $persistentStore === "undefined"));
+  const store = typeof $persistentStore !== "undefined" ? {
+    read: (k) => $persistentStore.read(k),
+    write: (v, k) => $persistentStore.write(v === "" || v == null ? null : String(v), k)
+  } : typeof $prefs !== "undefined" ? {
+    read: (k) => $prefs.valueForKey(k),
+    write: (v, k) => {
+      if (v === "" || v == null) {
+        try { $prefs.setValueForKey("", k); } catch (_) {}
+        try { return $prefs.removeValueForKey(k); } catch (_) { return true; }
+      }
+      return $prefs.setValueForKey(String(v), k);
     }
-    return null;
-  };
-  const applyArgObj = (obj) => {
-    if (!obj || typeof obj !== "object") return;
-    for (const k of Object.keys(obj)) {
-      const key = ARG_MAP[k.trim()];
-      if (!key) continue;
-      const val = parseBool(obj[k]);
-      if (val !== null) args[key] = val;
-    }
-  };
-
-  const store = typeof $persistentStore !== "undefined" ? $persistentStore : null;
+  } : null;
+  // 本地应答：Surge / Loon 用 {response:{status:200}}，QX 的 script-echo-response 用 {status:"HTTP/1.1 200 OK"}
+  const STATUS_TEXT = { 200: "OK", 400: "Bad Request" };
+  const echo = (status, headers, b) => IS_QX
+    ? $done({ status: "HTTP/1.1 " + status + " " + (STATUS_TEXT[status] || "OK"), headers, body: b })
+    : $done({ response: { status, headers, body: b } });
   const readStore = (k) => { try { return store ? store.read(k) : null; } catch (_) { return null; } };
-  const writeStore = (v, k) => { try { if (store) store.write(v === "" || v == null ? null : String(v), k); } catch (_) {} };
-
-  if (typeof $argument !== "undefined" && $argument !== null) {
-    if (typeof $argument === "object") {
-      applyArgObj($argument);
-    } else if (typeof $argument === "string" && $argument.trim()) {
-      const rawArg = $argument.trim();
-      if (rawArg.startsWith("{") && rawArg.endsWith("}")) {
-        try { applyArgObj(JSON.parse(rawArg)); } catch (_) {}
-      } else {
-        for (const pair of rawArg.split("&")) {
-          const eq = pair.indexOf("=");
-          if (eq <= 0) continue;
-          let k = pair.slice(0, eq).trim(), v = pair.slice(eq + 1).trim();
-          try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch (_) {}
-          const key = ARG_MAP[k];
-          if (!key) continue;
-          const val = parseBool(v);
-          if (val !== null) args[key] = val;
+  const writeStore = (v, k) => { try { if (store) store.write(v, k); } catch (_) {} };
+  const applyArgVal = (rawK, rawV) => {
+    const key = ARG_MAP[rawK];
+    if (!key || rawV === undefined || rawV === null || rawV === "") return;
+    if (typeof rawV === "boolean") { args[key] = rawV ? 1 : 0; return; }
+    const s = String(rawV).trim();
+    if (!s || s.startsWith("{{{")) return;
+    if (s === "true") { args[key] = 1; return; }
+    if (s === "false") { args[key] = 0; return; }
+    args[key] = Number(s) ? 1 : 0;
+  };
+  if (typeof $argument === "object" && $argument !== null) {
+    for (const k of Object.keys($argument)) applyArgVal(k, $argument[k]);
+  } else if (typeof $argument === "string" && $argument) {
+    const trimmed = $argument.trim();
+    if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+      try {
+        const parsedArg = JSON.parse(trimmed);
+        if (parsedArg && typeof parsedArg === "object") {
+          for (const k of Object.keys(parsedArg)) applyArgVal(k, parsedArg[k]);
         }
+      } catch (_) {}
+    } else {
+      for (const pair of $argument.split("&")) {
+        const eq = pair.indexOf("=");
+        if (eq <= 0) continue;
+        let k = pair.slice(0, eq).trim(), v = pair.slice(eq + 1).trim();
+        try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch (_) {}
+        applyArgVal(k, v);
       }
     }
   }
-
   const SETTINGS_KEY = "JDPure_settings";
   let saved = null;
   try { const raw = readStore(SETTINGS_KEY); if (raw) saved = JSON.parse(raw); } catch (_) { saved = null; }
-  if (saved && typeof saved === "object") {
-    for (const k of Object.keys(args)) {
-      if (k in saved) {
-        const val = parseBool(saved[k]);
-        if (val !== null) args[k] = val;
-      }
-    }
-  }
+  if (saved && typeof saved === "object") for (const k of Object.keys(args)) if (k in saved) args[k] = Number(saved[k]) ? 1 : 0;
 
-  // 2. 请求阶段：本地设置页，以及弹窗/角标/搜索推广词 0ms 本地应答
+  // 2. 请求阶段：本地设置页；以及（QX 用）Surge 里由 Map Local 本地应答的几个接口
   if (typeof $response === "undefined") {
     if (/^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url)) return settingsPage();
     const lm = url.match(/[?&]functionId=([^&#]+)/);
@@ -100,9 +98,7 @@ function jdpure() {
       [/^search_recommendRanking$/, '{"code":"0","result":[]}'],
       [/^cfc_traces$/, '{"result":"请求成功","resultCode":"1"}']
     ];
-    for (const [re, b] of LOCAL) {
-      if (re.test(lfid)) return $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: b } });
-    }
+    for (const [re, b] of LOCAL) if (re.test(lfid)) return echo(200, { "Content-Type": "application/json" }, b);
     return $done({});
   }
   const body = $response && typeof $response.body === "string" ? $response.body : "";
@@ -221,6 +217,7 @@ function jdpure() {
   }
 
   // ───────────────────────── 各接口 ─────────────────────────
+  // functionId → 处理函数（函数声明会提升，上面分发时就能用）
   function handlers() {
     return {
       basicConfig, start, queryMessagesV1326: queryMessages, accountButtonV714: accountButton, msgConfig, cart,
@@ -248,12 +245,20 @@ function jdpure() {
     const cc = d.JDUniformRecommend && d.JDUniformRecommend.cacheCardCount;
     if (cc && cc.value && typeof cc.value === "object") cc.value["101"] = "0";
     if (d.JDMyJd && d.JDMyJd.recommendPreloadSwitchV15110) d.JDMyJd.recommendPreloadSwitchV15110.value = "0";
+    const ptn = d.JDPersonalTN;
+    if (ptn && ptn.TNOtherFloorPerfOptKeys) {
+      if (typeof ptn.TNOtherFloorPerfOptKeys === "object") ptn.TNOtherFloorPerfOptKeys.threeInOneFloorCacheOpt = "0";
+      else if (typeof ptn.TNOtherFloorPerfOptKeys === "string" && ptn.TNOtherFloorPerfOptKeys.includes("threeInOneFloorCacheOpt")) {
+        try { const o = JSON.parse(ptn.TNOtherFloorPerfOptKeys); if (o && typeof o === "object") { o.threeInOneFloorCacheOpt = "0"; ptn.TNOtherFloorPerfOptKeys = JSON.stringify(o); } } catch (_) {}
+      }
+    }
     const msg = d.JDMessage;
     if (msg && msg.socketmonitor) { msg.socketmonitor.isSocketEstablishedAhead = 0; msg.socketmonitor.isSocketReport = 0; }
     if (msg && msg.pushguide) { msg.pushguide.popUpTimes = "0"; msg.pushguide.requestTimes = "0"; msg.pushguide.pushDialogStyle4 = "0"; }
     if (d.JDXView && d.JDXView.TejiaTabTip && d.JDXView.TejiaTabTip.config) d.JDXView.TejiaTabTip.config.disable = true;
     if (d.JDXView && d.JDXView.xviewLaunchReqOptA2) d.JDXView.xviewLaunchReqOptA2.close = 1;
-    // 删掉 JDCronet 私有加密通道开关，让请求直接走 HTTPS
+    // v12：私有加密通道（抓包里首字节 16 5f 58 的连接，模块一直在拦）的开关和走它的接口名单都在 JDCronet 里（加密的），删掉让请求直接走 HTTPS，
+    //      省掉每次启动一百多次被拒的连接，也让秒送翻页不用先失败再等十来秒
     if (d.JDCronet) del(d.JDCronet, ["enc_switch", "enc_businessTask"]);
     return true;
   }
@@ -291,7 +296,7 @@ function jdpure() {
     const home = fid === "uniformRecommend9", tejia = fid === "uniformRecommend93";
     if (!home && !tejia) return false;
     let ch = false;
-    // 特价页商品流上面那排分类整排去掉，只看「推荐」
+    // v11：特价页商品流上面那排分类（推荐 / 特价权益 / 数码 / 休闲食品…31 个）整排去掉，只看「推荐」
     if (tejia && Array.isArray(obj.tabs) && obj.tabs.length) { obj.tabs = []; delete obj.tabTnInfo; ch = true; }
     const list = obj.wareInfoList;
     if (Array.isArray(list) && list.length) {
@@ -369,7 +374,7 @@ function jdpure() {
     if (!isTejia(obj) || !mt || !Array.isArray(mt.topTabList)) return false;
     let ch = false;
     if (mt.topTabList.length > 1) { mt.topTabList = mt.topTabList.slice(0, 1); mt.topTabIndex = 0; ch = true; }
-    if (mt.tabConfig && del(mt.tabConfig, ["beckonLayerConfig"])) ch = true;
+    if (mt.tabConfig && del(mt.tabConfig, ["beckonLayerConfig"])) ch = true; // 进页面 10 秒后飘出来的动图
     return ch;
   }
 
@@ -390,7 +395,7 @@ function jdpure() {
       }
       const kept = mt.data.filter((tb) => tb && (keep.has(String(tb.tabName || "").trim()) || String(tb.tabType) === "0"));
       if (kept.length && kept.length !== mt.data.length) { mt.data = kept; ch = true; }
-      // 「特价」「新品」的链接去掉 mTabId，直接打开商品页，不再套顶部多分栏容器
+      // v12：「特价」「新品」的链接去掉 mTabId，直接打开商品页，不再套顶部那排分栏（推荐 / 特价二手…）
       for (const tb of mt.data) {
         if (tb && /^(?:特价|新品)$/.test(String(tb.tabName || "").trim()) && typeof tb.url === "string" && /[?&]mTabId=/.test(tb.url)) {
           tb.url = tb.url.replace(/([?&])mTabId=[^&#]*&?/, "$1").replace(/[?&]$/, "");
@@ -401,7 +406,7 @@ function jdpure() {
     // 右上角轮播活动、活动日历引导、皮肤 / 浮层
     if (del(obj, ["promotionTabs", "calender", "floatLayer", "topBgImgBig", "pullDownFloor", "skinConfig", "searchIcon"])) ch = true;
     if (Array.isArray(obj.webViewFloorList) && obj.webViewFloorList.length) { obj.webViewFloorList = []; ch = true; }
-    // 楼层：活动卡片、图标、各种浮层，只留搜索框和商品流
+    // 楼层：活动卡片（hybrid）、图标（dynamicIcon，v11 整排去掉）、各种浮层，只留搜索框和商品流
     const DROP = new Set(["hybrid", "dynamicIcon", "bottomXview", "float", "photoCeiling", "ruleFloat", "searchIcon", "topRotate", "tabBarAtmosphere", "xview", "popWindow", "appcenter", "kingkong", "categoryTab", "category", "subTab", "navTab", "topTab", "headTab", "multiTab"]);
     if (filt(obj, "floorList", (fl) => fl && !DROP.has(String(fl.type || "")) && !isAd(fl))) ch = true;
     return ch;
@@ -428,18 +433,28 @@ function jdpure() {
 
   // 我的页
   function personinfo(obj) {
-    const DROP = new Set(["bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge", "newBigSaleFloor", "newBigSaleFloorTN", "behaviorFloor", "behaviorFloor_v26", "jdmine_behavior_move", "buyOften", "newAttentionCard", "newStyleAttentionCard", "wmAttentionTN", "elder_attention", "newsFloor", "noticeFloor", "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN", "iconToolFloor", "joyFloor", "gameFloor", "loanFloor", "financeFloor", "actionTNFloor", "simpleCardFloorTN"]);
-    if (args.keep_wallet) DROP.delete("simpleCardFloorTN");
+    const DROP = new Set(["bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge", "newBigSaleFloor", "newBigSaleFloorTN", "behaviorFloor", "behaviorFloor_v26", "jdmine_behavior_move", "buyOften", "newAttentionCard", "newStyleAttentionCard", "wmAttentionTN", "elder_attention", "newsFloor", "noticeFloor", "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN", "iconToolFloor", "joyFloor", "gameFloor", "loanFloor", "financeFloor", "actionTNFloor"]);
+    const WALLET_FLOORS = new Set(["simpleCardFloorTN", "simpleCardFloor_v26", "threeInOneFloor", "threeInOneFloor_v26", "jdmine_threeInOneFloor_v26", "newWalletIdFloor", "walletFloor", "walletFloor_v26"]);
+    const WALLET_TPL_RE = /(?:threeInOneFloor|simpleCardFloor|walletFloor)/i;
+    const hideWallet = !args.keep_wallet;
     const POP = ["commonPopup", "commonPopup_dynamic", "floatLayer", "equityTips", "equityWindows", "equityFloatLayer", "page_tips", "page_windows", "vpage_windows", "freqCardInfoList", "lottieFatigue", "lottieFatigueInfo", "sidebarXview", "dialogXview", "tipsXview", "newPlusBlackCard", "plusBlackCard", "studentCard", "titleBarIconBubble", "titleBarIconBubbleHeadGp", "serviceStripInfo"];
     const TN = ["cardList", "cardListStatic", "giftInfo", "lottieList", "lottieFatigue", "redDotList", "bannerList", "tipsInfo", "newsInfo", "concisePlusInfo"];
-    if (!args.keep_wallet) TN.push("walletList");
+    if (hideWallet) TN.push("walletList");
     let ch = false;
+    const isWalletFloor = (f) => {
+      const mid = String(f.mId || ""), rid = String(f.refId || "");
+      if (WALLET_FLOORS.has(mid) || WALLET_FLOORS.has(rid)) return true;
+      const tc = (f.data && f.data.tnConfig) || f.tnConfig;
+      if (tc && typeof tc === "object" && (WALLET_TPL_RE.test(String(tc.templateId || "")) || WALLET_TPL_RE.test(String(tc.url || "")))) return true;
+      return false;
+    };
     const clean = (floors) => {
       if (!Array.isArray(floors)) return floors;
       const out = [];
       for (const f of floors) {
         if (!f || typeof f !== "object") continue;
         if (DROP.has(String(f.mId || "")) || DROP.has(String(f.refId || ""))) { ch = true; continue; }
+        if (hideWallet && isWalletFloor(f)) { ch = true; continue; }
         const d = f.data;
         if (d && typeof d === "object") {
           if (del(d, POP)) ch = true;
@@ -449,10 +464,11 @@ function jdpure() {
           const td = d.tnData;
           if (td && typeof td === "object") {
             if (del(td, TN)) ch = true;
-            // 资产栏里的「秒送」券入口
+            if (hideWallet && filt(td, "nodes", (n) => !(n && Array.isArray(n.walletList)))) ch = true;
+            // v11：资产栏里的「秒送」券入口
             if (filt(td, "equityList", (q) => !(q && q.functionId === "couponMiaoSong"))) ch = true;
           }
-          // 右上角「设置」上冒出来的「工具」气泡
+          // v11：右上角「设置」上冒出来的「工具」气泡
           const nav = d.topNavigationBar;
           if (nav && Array.isArray(nav.settingInfos)) for (const s of nav.settingInfos) if (s && s.redDot && s.redDot.bubbleText) { delete s.redDot; ch = true; }
         }
@@ -477,7 +493,7 @@ function jdpure() {
       menu.data.nodes.unshift({
         functionId: "jdpureSetting", icon: ref.icon || "", iconDark: ref.iconDark || ref.icon || "",
         title: { color: (ref.title && ref.title.color) || "#2e2e2e", value: "去广告设置" },
-        subtitle: { color: (ref.subtitle && ref.subtitle.color) || "#848484", value: IS_LOON ? "JDPure 插件开关" : "JDPure 模块开关" },
+        subtitle: { color: (ref.subtitle && ref.subtitle.color) || "#848484", value: "JDPure 模块开关" },
         showRedDot: 0, redDotType: 0, updateRedDotTime: 0, jumpStyle: 1,
         jumpInfo: { jumpType: 1, needLogin: 0, jumpUrl: "https://pro.m.jd.com/jdpure/settings" }
       });
@@ -507,15 +523,15 @@ function jdpure() {
     return true;
   }
 
-  // 搜索页底部「京东热榜 / 今日热搜 / 数码极客…」榜单，「搜索发现」不动
+  // v11：搜索页底部「京东热榜 / 今日热搜 / 数码极客…」榜单（京东和秒送的搜索页都是这个接口），「搜索发现」不动
   function hotSearchTerms(obj) {
     if (!Array.isArray(obj.data) || !obj.data.length) return false;
     obj.data = [];
     return true;
   }
 
-  // 从 JSON 文本里剪掉 "key":{...}（连同一个逗号），只认对象值；找不到或结构不对就原样返回。
-  // 商品页底部「您有 1 个红包即将过期，快去使用吧」黄条 = tnOverlayDataMap.BottomTipBar
+  // v13：从 JSON 文本里剪掉 "key":{...}（连同一个逗号），只认对象值；找不到或结构不对就原样返回。
+  //      商品页底部「您有 1 个红包即将过期，快去使用吧」黄条 = tnOverlayDataMap.BottomTipBar
   function cutKey(text, key) {
     const m = new RegExp('"' + key + '"\\s*:\\s*\\{').exec(text);
     if (!m) return text;
@@ -534,7 +550,7 @@ function jdpure() {
     else { let k = a - 1; while (k >= 0 && /\s/.test(text[k])) k--; if (text[k] === ",") a = k; else if (!(text[k] === "{" && text[j] === "}")) return text; }
     return text.slice(0, a) + text.slice(b);
   }
-  // 商品页右上角分享键上冒出来的「领福利」气泡，分享本身不受影响
+  // v13：商品页右上角分享键上冒出来的「领福利」气泡（分享裂变活动），分享本身不受影响
   function shareBubble(obj) {
     const d = obj.data;
     if (!d || typeof d !== "object" || !d.bubbleTextContent) return false;
@@ -551,7 +567,7 @@ function jdpure() {
     if (sf && Array.isArray(sf.data)) for (const s of sf.data) if (s && "searchWords" in s) { delete s.searchWords; ch = true; }
     // 顶部图标（floorStyle 37）和运营标签横条整排去掉
     if (filt(r, "data", (x) => x && String(x.floorStyle) !== "37" && !(x.tnConfigVO && x.tnConfigVO.businessCode === "nearby_HourlyGo_Operation_Tags") && !isAd(x))) ch = true;
-    // 独立秒送页顶部「常点 · 首页 · 购物」去掉「常点」
+    // v11：独立秒送页顶部「常点 · 首页 · 购物」去掉「常点」
     const tt = r.config && r.config.topTabFloor;
     if (tt && Array.isArray(tt.data) && tt.data.length > 1) {
       const kept = tt.data.filter((t) => !(t && String(t.tabName || t.name || "").trim() === "常点"));
@@ -567,18 +583,18 @@ function jdpure() {
     const r = obj.result;
     if (!r) return false;
     let ch = false;
-    // 「钓个外卖 · 再享6折 · 领券中心 · 签到领券」横条、「超级补贴」
+    // 「钓个外卖 · 再享6折 · 领券中心 · 签到领券」横条（92 / Operation_Tags）、「超级补贴」（38 / HotProductFloor）
     const isAdFloor = (x) => {
       const bc = String((x && x.tnConfigVO && x.tnConfigVO.businessCode) || "");
       return !!x && (String(x.floorStyle) === "92" || bc === "nearby_HourlyGo_Operation_Tags" || bc === "HourlyGo_HotProductFloor");
     };
-    // 京东外卖 App 里这两层原样保留（防排版错位），京东 App 的秒送页照旧去掉
+    // v16：京东外卖 App 里这两层原样保留（删空会让筛选栏盖住第一家店，留空壳又多一条白条）；京东 App 的秒送页照旧去掉
     const hcf = r.homeChannelFloorVOS;
     if (!/JDWaimai/i.test(ua) && Array.isArray(hcf) && hcf.some(isAdFloor)) {
       r.homeChannelFloorVOS = hcf.filter((x) => x && !isAdFloor(x));
       ch = true;
     }
-    // 插在店铺中间的横幅（CMS_Banner）、超市穿插（Retail_Hot_Products）
+    // v11：插在店铺中间的横幅（今日特价 / 偏好助手 = type 220 CMS_Banner）、超市穿插（type 210 Retail_Hot_Products）
     if (Array.isArray(r.feedsDataList)) {
       for (const tab of r.feedsDataList) {
         if (!tab || !Array.isArray(tab.feedsDataVOList)) continue;
@@ -586,17 +602,18 @@ function jdpure() {
         const kept = tab.feedsDataVOList.filter(isStoreItem);
         if (kept.length && kept.length !== before) {
           tab.feedsDataVOList = kept;
-          if ("feedsTabDataSize" in tab) tab.feedsTabDataSize = typeof tab.feedsTabDataSize === "number" ? kept.length : String(kept.length);
+          if ("feedsTabDataSize" in tab) tab.feedsTabDataSize = typeof tab.feedsTabDataSize === "number" ? kept.length : String(kept.length); // 条数和列表对上（原来是字符串）
           ch = true;
         }
       }
     }
     return ch;
   }
+  // 店铺流里插播的横幅（今日特价 / 偏好助手 = CMS_Banner）、超市穿插（Retail_Hot_Products）
   function isStoreItem(x) {
     return !!x && !/^HourlyGo_(?:CMS_Banner|Retail_Hot_Products\w*)$/.test(String((x.tnConfigVO && x.tnConfigVO.businessCode) || ""));
   }
-  // 往下滑翻页（hours_feeds_page，第 2 页起）同样去插播
+  // v12：往下滑翻页（hours_feeds_page，第 2 页起）同样去插播；feedsTabDataSize 是累计条数，删几条就减几条
   function hoursFeedsPage(obj) {
     const r = obj.result;
     if (!r || !Array.isArray(r.data)) return false;
@@ -612,9 +629,10 @@ function jdpure() {
   }
   function wmHome(obj) {
     if (!Array.isArray(obj.floors)) return false;
-    // 「每日赚钱 · 超级月卡 · 领券中心 · 亲密卡 · 签到领券」那一排 = newIconfloorTN
+    // v12：「每日赚钱 · 超级月卡 · 领券中心 · 亲密卡 · 签到领券」那一排 = newIconfloorTN
     const keepWallet = !!args.keep_wallet;
-    obj.floors = obj.floors.filter((f) => f && (keepWallet || f.mId !== "newWalletIdFloor") && f.mId !== "recommendfloor" && f.refId !== "newIconfloorTN");
+    const isWmWallet = (f) => f.mId === "newWalletIdFloor" || f.refId === "newWalletIdFloor" || /walletFloor|threeInOneFloor|simpleCardFloor/i.test(String((f.data && f.data.tnConfig && f.data.tnConfig.templateId) || ""));
+    obj.floors = obj.floors.filter((f) => f && (keepWallet || !isWmWallet(f)) && f.mId !== "recommendfloor" && f.refId !== "newIconfloorTN");
     const TNW = keepWallet ? ["newsInfo", "cardList", "cardListStatic"] : ["newsInfo", "cardList", "cardListStatic", "walletList"];
     for (const f of obj.floors) if (f.data && f.data.tnData) del(f.data.tnData, TNW);
     return true;
@@ -644,25 +662,55 @@ function jdpure() {
 
   // ───────────────────────── 本地设置页 ─────────────────────────
   // 京东「设置 → 去广告设置」打开 https://pro.m.jd.com/jdpure/settings：请求阶段直接返回页面，不连京东服务器；
-  // 保存 POST /jdpure/save 写进本地存储 JDPure_settings，/jdpure/reset 清空后回退到插件/模块参数
+  // 保存 POST /jdpure/save 写进 Surge 本地存储 JDPure_settings，/jdpure/reset 删掉它，回到模块参数
   function settingsPage() {
     const ITEMS = [
       { k: "top_keep_tejia", n: "首页顶栏保留「特价」", d: "关掉就没有特价页" },
       { k: "top_keep_new", n: "首页顶栏保留「新品」" },
       { k: "keep_wallet", n: "「我的」页保留钱包", d: "白条、金条、银行卡、钱包那一栏，京东和京东外卖都算" }
     ];
-    const method = String(($request && $request.method) || "GET").toUpperCase();
-    const reply = (status, type, b) => $done({ response: { status, headers: { "Content-Type": type, "Cache-Control": "no-store" }, body: b } });
-    if (/\/jdpure\/save/.test(url) && method === "POST") {
-      let inc;
-      try { inc = JSON.parse(($request && $request.body) || "{}"); } catch (_) { return reply(400, "application/json", '{"ok":false}'); }
+    const reply = (status, type, b) => echo(status, { "Content-Type": type, "Cache-Control": "no-store, no-cache, must-revalidate" }, b);
+    const readReqJson = () => {
+      if (!$request) return null;
+      let raw = typeof $request.body === "string" ? $request.body : "";
+      if (!raw && $request.bodyBytes) {
+        try {
+          const u8 = $request.bodyBytes instanceof Uint8Array ? $request.bodyBytes : new Uint8Array($request.bodyBytes);
+          if (typeof TextDecoder !== "undefined") raw = new TextDecoder("utf-8").decode(u8);
+          else { let s = ""; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); raw = decodeURIComponent(escape(s)); }
+        } catch (_) { raw = ""; }
+      }
+      if (!raw) return null;
+      try { const o = JSON.parse(raw); return o && typeof o === "object" ? o : null; } catch (_) { return null; }
+    };
+    if (/\/jdpure\/save(?:\?|$)/.test(url)) {
+      const inc = readReqJson() || {};
+      const qIdx = url.indexOf("?");
+      if (qIdx >= 0) {
+        for (const pair of url.slice(qIdx + 1).split("&")) {
+          const eq = pair.indexOf("=");
+          if (eq <= 0) continue;
+          let k = pair.slice(0, eq), v = pair.slice(eq + 1);
+          try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch (_) {}
+          if (k && v !== "") inc[k] = Number(v) ? 1 : 0;
+        }
+      }
       const clean = {};
       for (const it of ITEMS) if (it.k in inc) clean[it.k] = Number(inc[it.k]) ? 1 : 0;
-      writeStore(JSON.stringify(clean), SETTINGS_KEY);
-      return reply(200, "application/json", '{"ok":true}');
+      if (!Object.keys(clean).length) return reply(400, "application/json", '{"ok":false}');
+      const payload = JSON.stringify(clean);
+      writeStore(payload, SETTINGS_KEY);
+      let ok = true;
+      if (store) {
+        try {
+          const check = JSON.parse(readStore(SETTINGS_KEY) || "null");
+          ok = !!check && ITEMS.every((it) => !(it.k in clean) || Number(check[it.k]) === clean[it.k]);
+        } catch (_) { ok = false; }
+      }
+      return reply(ok ? 200 : 400, "application/json", JSON.stringify({ ok, cur: clean }));
     }
-    if (/\/jdpure\/reset/.test(url)) { writeStore("", SETTINGS_KEY); return reply(200, "application/json", '{"ok":true}'); }
-    const data = JSON.stringify({ items: ITEMS, cur: args, saved: !!saved, client: CLIENT, paramLabel: PARAM_LABEL }).replace(/</g, "\\u003c");
+    if (/\/jdpure\/reset(?:\?|$)/.test(url)) { writeStore(null, SETTINGS_KEY); return reply(200, "application/json", '{"ok":true}'); }
+    const data = JSON.stringify({ items: ITEMS, cur: args, saved: !!saved, qx: IS_QX, loon: IS_LOON }).replace(/</g, "\\u003c");
     const html = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>去广告设置</title><style>' +
       ':root{--bg:#f2f2f7;--card:#fff;--fg:#1c1c1e;--sub:#8e8e93;--line:#e5e5ea;--acc:#ff3b30}' +
       '@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f2f2f7;--line:#38383a}}' +
@@ -675,17 +723,17 @@ function jdpure() {
       '.bar button{flex:1;height:46px;border:0;border-radius:12px;font-size:16px;font-weight:600;white-space:nowrap}.save{background:var(--acc);color:#fff}.reset{background:var(--card);color:var(--fg)}' +
       '.note{font-size:12px;color:var(--sub);margin:8px 4px}#toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;display:none}' +
       '</style></head><body><div class="note" id="src"></div><div class="card" id="app"></div>' +
-      '<div class="note">其余去广告功能一直开着。保存后把京东划掉重新打开生效；这里的设置优先于 ' + PARAM_LABEL + '，点「恢复默认」回到默认参数。</div>' +
+      '<div class="note">其余去广告功能一直开着。保存后把京东划掉重新打开生效；这里的设置优先于 Surge / Loon 里的参数，点「恢复默认」回到模块或插件参数（Quantumult X 没有模块参数，回到默认）。</div>' +
       '<div class="bar"><button class="reset" id="reset">恢复默认</button><button class="save" id="save">保存</button></div><div id="toast"></div>' +
-      '<script>var D=' + data + ';var V={};D.items.forEach(function(it){V[it.k]=D.cur[it.k]?1:0});' +
-      'var src=document.getElementById("src");src.textContent=D.saved?"当前用的是这里保存过的设置":"当前用的是 "+D.paramLabel;' +
+      '<script>var D=' + data + ';var V={};var CBS={};D.items.forEach(function(it){V[it.k]=D.cur[it.k]?1:0});' +
+      'var src=document.getElementById("src");src.textContent=D.saved?"当前用的是这里保存过的设置":(D.qx?"当前用的是默认设置":(D.loon?"当前用的是 Loon 插件参数":"当前用的是 Surge 模块参数"));' +
       'var app=document.getElementById("app");D.items.forEach(function(it){var r=document.createElement("div");r.className="row";' +
       'var t=document.createElement("div");t.textContent=it.n;if(it.d){var s=document.createElement("div");s.className="d";s.textContent=it.d;t.appendChild(s)}r.appendChild(t);' +
-      'var l=document.createElement("label");l.className="sw";var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!V[it.k];cb.onchange=function(){V[it.k]=cb.checked?1:0};' +
+      'var l=document.createElement("label");l.className="sw";var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!V[it.k];CBS[it.k]=cb;cb.onchange=function(){V[it.k]=cb.checked?1:0};' +
       'l.appendChild(cb);l.appendChild(document.createElement("i"));r.appendChild(l);app.appendChild(r)});' +
       'function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},1600)}' +
-      'document.getElementById("save").onclick=function(){fetch("/jdpure/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(V)}).then(function(r){return r.json()}).then(function(j){toast(j.ok?"已保存，重开京东生效":"保存失败");if(j.ok)src.textContent="当前用的是这里保存过的设置"}).catch(function(){toast("保存失败："+D.client+" 没接住请求")})};' +
-      'var armed=0;document.getElementById("reset").onclick=function(){var b=this;if(!armed){armed=1;b.textContent="再点一次确认";setTimeout(function(){armed=0;b.textContent="恢复默认"},2500);return}fetch("/jdpure/reset",{method:"POST"}).then(function(){toast("已恢复为"+D.paramLabel);setTimeout(function(){location.reload()},900)})};' +
+      'document.getElementById("save").onclick=function(){D.items.forEach(function(it){if(CBS[it.k])V[it.k]=CBS[it.k].checked?1:0});var qs=D.items.map(function(it){return encodeURIComponent(it.k)+"="+(V[it.k]?1:0)}).join("&")+"&_t="+Date.now();fetch("/jdpure/save?"+qs,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(V)}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){if(j.cur)D.items.forEach(function(it){if(it.k in j.cur){V[it.k]=j.cur[it.k]?1:0;if(CBS[it.k])CBS[it.k].checked=!!V[it.k]}});toast("已保存，重开京东生效");src.textContent="当前用的是这里保存过的设置"}else{toast("保存失败")}}).catch(function(){toast("保存失败：代理软件没接住请求")})};' +
+      'var armed=0;document.getElementById("reset").onclick=function(){var b=this;if(!armed){armed=1;b.textContent="再点一次确认";setTimeout(function(){armed=0;b.textContent="恢复默认"},2500);return}fetch("/jdpure/reset?_t="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){toast("已恢复默认，重开京东生效");setTimeout(function(){location.replace("/jdpure/settings?_t="+Date.now())},700)}else{toast("恢复默认失败")}}).catch(function(){toast("恢复默认失败：代理软件没接住请求")})};' +
       '</script></body></html>';
     return reply(200, "text/html; charset=utf-8", html);
   }

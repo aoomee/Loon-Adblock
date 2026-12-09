@@ -6,7 +6,7 @@
 #!tag = 去广告
 #!system = iOS,iPadOS
 #!date = 2026-12-09
-#!loon_version = 3.2.1
+#!loon_version = 3.2.1(734)
 
 [Argument]
 keep_chat = switch,true,tag=保留底栏聊天,desc=底栏保留「聊天」入口
@@ -122,7 +122,7 @@ DOMAIN-SUFFIX,pddugc.com,DIRECT
 http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=3, requires-body=false, timeout=8, tag=PDDPure-LocalMock
 
 # 二、接管拼多多标准版与长辈版首页、底栏/顶栏、拼小圈、个人中心、商品详情与订单页净化
-http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=3, requires-body=true, timeout=10, argument={keep_chat,keep_cat_tab,clean_top_opts,hide_icon_set,hide_banners,keep_subsidy,hide_timeline,clean_personal,clean_feed_ad,hide_ai}, tag=PDDPure-Core
+http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=3, requires-body=true, timeout=10, argument=[{keep_chat},{keep_cat_tab},{clean_top_opts},{hide_icon_set},{hide_banners},{keep_subsidy},{hide_timeline},{clean_personal},{clean_feed_ad},{hide_ai}], tag=PDDPure-Core
 
 [MitM]
 hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net
