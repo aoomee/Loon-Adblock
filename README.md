@@ -26,6 +26,8 @@
 | [**招商银行**](./plugins/CMBChina.lpx) | 移除开屏广告与首页营销横幅 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FCMBChina.lpx) |
 | [**中国移动**](./plugins/CMCC.lpx) | 拦截开屏广告资源目录 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FCMCC.lpx) |
 | [**微博**](./plugins/WeiboPure.lpx) | 微博 / 轻享版去广告、屏蔽投票水帖、精简界面与去 AI 智搜 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FWeiboPure.lpx) |
+| [**微信**](./plugins/WeChat.lpx) | 清理公众号文章广告、带货推广卡与可选文末推荐流，拦截小程序广告素材 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FWeChat.lpx) |
+| [**微信小程序**](./plugins/WeChatMiniProgram.lpx) | 过滤丰巢、顺丰、美团点餐、星巴克、麦当劳、猫眼、微信充值等 60+ 小程序广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FWeChatMiniProgram.lpx) |
 | [**虎扑**](./plugins/Hupu.lpx) | 移除开屏、帖子流与推广广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FHupu.lpx) |
 | [**Soul**](./plugins/Soul.lpx) | 移除开屏、信息流、派对横幅与悬浮推广 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FSoul.lpx) |
 | [**Keep**](./plugins/Keep.lpx) | 移除开屏广告、弹窗与推广内容 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FKeep.lpx) |
