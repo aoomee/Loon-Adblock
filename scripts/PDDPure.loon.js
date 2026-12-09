@@ -1,14 +1,15 @@
-// PDDPure.loon.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna, Loon 适配版)
-// 基于 PDDPure.v3.js 适配 Loon：兼容 Loon [Argument] 对象传参（boolean 开关与 select 选项）及传统字符串参数
+// PDDPure.loon.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna, Loon 适配版 v4)
+// 基于 PDDPure.v4.js 适配 Loon：支持 8.34.0 横滑金刚区与老用户专区，新增独立「隐藏拼小圈 (hide_timeline)」开关
 (() => {
-  const url = ($request && $request.url) || "";
+  const url = (typeof $request !== "undefined" && $request && $request.url) || "";
 
-  // 0. 请求阶段：全屏弹窗层、首页底部悬浮领券条与多多视频红点轮询 0ms 本地应答
+  // 0. 请求阶段：全屏弹窗层、首页底部悬浮领券条、多多视频红点与商品页弹窗 0ms 本地应答
   if (typeof $response === "undefined") {
     const LOCAL = [
       [/\/api\/growth\/nagato\/app\/index\/gather(?:\?|$)/, '{"newer_index_banner":{"valid_data":false},"push_banner":{"valid_data":false}}'],
       [/\/api\/light\/live_tab\/query\/live_red_dot(?:\?|$)/, '{"success":true,"error_code":1000000,"result":{"red_dot_result_list":[]}}'],
-      [/\/api\/(?:aquarius|flow)\/hungary\/(?:window\/)?global\//, '{"result":{"list":[]},"list":[]}']
+      [/\/api\/(?:aquarius|flow)\/hungary\/(?:window\/)?global\//, '{"result":{"list":[]},"list":[]}'],
+      [/\/api\/(?:oak\/integration\/render\/banner_popup|goods_detail_lego_pages\/get_config\/banner_popup)(?:\?|$)/, '{}']
     ];
     for (const [re, b] of LOCAL) {
       if (re.test(url)) {
@@ -30,6 +31,7 @@
     hide_icon_set: 1,
     hide_banners: 1,
     keep_subsidy: 0,
+    hide_timeline: 1,
     clean_personal: 1,
     clean_feed_ad: 1,
     hide_ai: 0
@@ -39,8 +41,9 @@
     "保留底栏分类": "keep_cat_tab", keep_cat_tab: "keep_cat_tab",
     "精简首页顶栏": "clean_top_opts", clean_top_opts: "clean_top_opts",
     "隐藏首页金刚区": "hide_icon_set", hide_icon_set: "hide_icon_set",
-    "隐藏大促横幅与补贴栏": "hide_banners", hide_banners: "hide_banners",
-    "保留百亿补贴入口": "keep_subsidy", keep_subsidy: "keep_subsidy",
+    "隐藏大促横幅": "hide_banners", "隐藏大促横幅与补贴栏": "hide_banners", hide_banners: "hide_banners",
+    "保留百亿补贴": "keep_subsidy", "保留百亿补贴入口": "keep_subsidy", keep_subsidy: "keep_subsidy",
+    "隐藏拼小圈": "hide_timeline", "关闭拼小圈": "hide_timeline", hide_timeline: "hide_timeline",
     "精简个人中心": "clean_personal", clean_personal: "clean_personal",
     "去除信息流广告": "clean_feed_ad", clean_feed_ad: "clean_feed_ad",
     "隐藏商品页问一问": "hide_ai", hide_ai: "hide_ai"
@@ -102,7 +105,7 @@
     }
   }
 
-  // 2. 词法级 64 位长整数无损 JSON 解析与序列化（先跳过双引号字符串字面量，防止误改内嵌字符串中的长数字导致 JSON.parse 失败）
+  // 2. 词法级 64 位长整数无损 JSON 解析与序列化
   const JSON_TOKEN_BIGINT_RE = /"(?:\\.|[^"\\])*"|(-?\d{16,})(?!\s*[.eE\d])/g;
   const BIGINT_UNQUOTE_RE = /"__PDD_BI_(-?\d{16,})__"/g;
   function parseSafe(str) {
@@ -117,14 +120,18 @@
     return String(link || "").split("?")[0].split("#")[0].replace(/^\/+/, "");
   }
 
+  function isTimelineKey(name) {
+    const s = String(name || "").toLowerCase();
+    return s.includes("timeline") || s.includes("pxq");
+  }
+
   try {
     // 快递包裹红包推广秒空
     if (url.includes("/waybill/red_packet/goods_list")) {
       return $done({ body: rawBody.replace(/"list"\s*:\s*\[[\s\S]*\]/, '"list":[]') });
     }
 
-    // 首页与分类瀑布流 (/api/alexa/cells/hub/v3) 极速直通预检：
-    // 仅在存在显式广告角标 (need_ad_logo:true) 或非商品横幅卡片时才介入过滤，其余正常商品流 0ms 原样直通
+    // 首页与分类瀑布流 (/api/alexa/cells/hub/v3) 极速直通预检
     if (url.includes("/api/alexa/cells/hub/")) {
       if (!args.clean_feed_ad) return $done({});
       if (!rawBody.includes('"need_ad_logo":true') && !rawBody.includes('"card_type"')) {
@@ -142,7 +149,7 @@
       }
     }
 
-    // 商品详情页大响应快速预检：没有要删的字段时直接放行，不解析、不重写
+    // 商品详情页大响应快速预检
     if (url.includes("/api/oak/integration/render")) {
       const needAi = args.hide_ai && rawBody.includes('"ai_entrance"');
       if (!needAi && !/"(?:bottom_section_list|bottom_section|float_info)"/.test(rawBody)) return $done({});
@@ -156,7 +163,7 @@
     if (url.includes("/api/alexa/homepage/hub")) {
       const res = obj.result || obj;
       if (res && typeof res === "object") {
-        // (a) 底栏精简：剔除「多多视频」「点我领券」「多多买菜」等冗余项，清除大促底栏换皮与动图角标
+        // (a) 底栏精简
         const allowedLinks = new Set(["index.html", "personal.html"]);
         if (args.keep_chat) allowedLinks.add("chat_list.html");
         if (args.keep_cat_tab) allowedLinks.add("classification.html");
@@ -190,7 +197,7 @@
         }
         res.is_default_skin = true;
 
-        // (b) 首页顶部分类标签净化（默认 clean_top_opts=2：保留清爽纯文字分类、剥离花哨大促图片图标；设为 1 则仅留「推荐」）
+        // (b) 首页顶部分类标签净化
         if (Array.isArray(res.all_top_opts)) {
           if (args.clean_top_opts === 1) {
             const onlyRec = res.all_top_opts.filter(
@@ -223,13 +230,51 @@
           }
         }
 
-        // (c) 首页中部十宫格金刚区去除
+        // (c) 首页中部十宫格与 8.34.0 横滑金刚区去除
         if (args.hide_icon_set) {
-          if ("icon_set" in res) { delete res.icon_set; modified = true; }
-          if ("icon_fold_zone" in res) { delete res.icon_fold_zone; modified = true; }
+          for (const ik of ["icon_set", "slide_icon_set", "icon_fold_zone"]) {
+            if (ik in res) { delete res[ik]; modified = true; }
+          }
         }
 
-        // (d) 去除首页顶部「多多买菜」「百亿补贴」横卡、大促横幅、新人专区与搜索框预填广告词
+        // (d) 独立控制：关闭首页「拼小圈」动态入口（无论是否开启保留百亿补贴或关闭大促横幅均独立生效）
+        if (args.hide_timeline) {
+          for (const flagKey of ["timeline_visible", "show_timeline", "is_show_timeline"]) {
+            if (res[flagKey]) {
+              res[flagKey] = false;
+              modified = true;
+            }
+          }
+          if (res.template_ext && typeof res.template_ext === "object") {
+            for (const tk of ["timeline_visible", "show_timeline", "is_show_timeline"]) {
+              if (res.template_ext[tk]) {
+                res.template_ext[tk] = false;
+                modified = true;
+              }
+            }
+          }
+          for (const k of Object.keys(res)) {
+            if (k !== "timeline_visible" && k !== "show_timeline" && k !== "is_show_timeline" && isTimelineKey(k)) {
+              delete res[k];
+              modified = true;
+            }
+          }
+          if (res.dy_module && typeof res.dy_module === "object") {
+            for (const dk of Object.keys(res.dy_module)) {
+              if (isTimelineKey(dk)) {
+                delete res.dy_module[dk];
+                modified = true;
+              }
+            }
+          }
+          if (Array.isArray(res.module_order)) {
+            const beforeTl = res.module_order.length;
+            res.module_order = res.module_order.filter((m) => m && m.module_name && !isTimelineKey(m.module_name));
+            if (res.module_order.length !== beforeTl) modified = true;
+          }
+        }
+
+        // (e) 去除首页顶部「多多买菜」「百亿补贴」横卡、大促横幅、新老用户专区与搜索框预填广告词
         if (args.hide_banners) {
           res.carousel_banner_visible = false;
           if (res.template_ext && typeof res.template_ext === "object" && res.template_ext.is_show_mc) {
@@ -244,8 +289,10 @@
             "new_user_zone",
             "new_user_zone_dy",
             "new_user_zone_v2",
-            "ad_module",
-            "timeline"
+            "old_user_zone",
+            "old_user_zone_dy",
+            "old_user_zone_v2",
+            "ad_module"
           ]) {
             if (directKey in res) {
               delete res[directKey];
@@ -263,6 +310,7 @@
           if (res.dy_module && typeof res.dy_module === "object") {
             for (const dk of Object.keys(res.dy_module)) {
               if (args.keep_subsidy && dk.includes("billion_subsidy")) continue;
+              if (!args.hide_timeline && isTimelineKey(dk)) continue;
               delete res.dy_module[dk];
               modified = true;
             }
@@ -274,16 +322,22 @@
               "new_user_zone",
               "new_user_zone_dy",
               "new_user_zone_v2",
+              "old_user_zone",
+              "old_user_zone_dy",
+              "old_user_zone_v2",
               "ad_module",
               "jiyun_entrance",
               "community_goods",
-              "timeline",
               "recommend_fresh_info",
               "recommend_fresh_info_lite",
               "fresh_info",
               "maicai_entrance"
             ]);
-            if (args.hide_icon_set) dropModules.add("icon_set");
+            if (args.hide_icon_set) {
+              dropModules.add("icon_set");
+              dropModules.add("slide_icon_set");
+              dropModules.add("icon_fold_zone");
+            }
             if (!args.keep_subsidy) {
               dropModules.add("billion_subsidy_entrance");
               dropModules.add("billion_subsidy_entrance_dy");
@@ -311,7 +365,7 @@
       }
     }
 
-    // 4. 首页信息流瀑布流精准去显式广告卡（保留所有正常商品，确保下拉刷新与翻页顺畅）
+    // 4. 首页信息流瀑布流精准去显式广告卡
     else if (url.includes("/api/alexa/cells/hub/")) {
       if (args.clean_feed_ad && obj.data && Array.isArray(obj.data.goods_list)) {
         const before = obj.data.goods_list.length;
@@ -387,7 +441,6 @@
           modified = true;
         }
       }
-      // 商品页右下角「问一问」AI 助手按钮，开关开启时移除
       if (args.hide_ai && obj.control && typeof obj.control === "object" && "ai_entrance" in obj.control) {
         delete obj.control.ai_entrance;
         obj.control.ai_assistant_enable = false;
@@ -412,7 +465,7 @@
         delete obj.shipping.banner_above_recommend;
         modified = true;
       }
-    } else if (url.includes("/search")) {
+    } else if (/\/search(?:\?|$)/.test(url)) {
       if ("expansion" in obj) { delete obj.expansion; modified = true; }
     }
 

@@ -1,20 +1,21 @@
 #!name = 拼多多去广告
-#!desc = 拼多多去广告、底栏与首页精简、个人中心净化、可选隐藏商品页问一问（兼容长辈版）。
+#!desc = 拼多多去广告、底栏与首页精简、独立关闭拼小圈、个人中心净化、可选隐藏商品页问一问（兼容长辈版与 8.34.0+）。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/aoomee/Loon-Adblock
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PinDuoDuo.png
 #!tag = 去广告
 #!system = iOS,iPadOS
-#!date = 2026-12-07
+#!date = 2026-12-09
 #!loon_version = 3.2.1
 
 [Argument]
 keep_chat = switch,true,tag=保留底栏聊天,desc=底栏保留「聊天」入口
 keep_cat_tab = switch,false,tag=保留底栏分类,desc=底栏保留「分类」入口
 clean_top_opts = select,"仅去图标","仅留推荐","保持原样",tag=精简首页顶栏,desc=首页顶部分类栏显示模式
-hide_icon_set = switch,true,tag=隐藏首页金刚区,desc=隐藏首页营销图标排
+hide_icon_set = switch,true,tag=隐藏首页金刚区,desc=隐藏首页营销图标排与横滑金刚区
 hide_banners = switch,true,tag=隐藏大促横幅,desc=去除首页买菜横卡、大促横幅与搜索预填词
 keep_subsidy = switch,false,tag=保留百亿补贴,desc=首页保留「百亿补贴」入口
+hide_timeline = switch,true,tag=隐藏拼小圈,desc=独立关闭首页「拼小圈」动态入口（不受百亿补贴与横幅开关影响）
 clean_personal = switch,true,tag=精简个人中心,desc=去除月卡横幅、过期券红包、娱乐图标与底部推荐流
 clean_feed_ad = switch,true,tag=去除信息流广告,desc=剔除显式广告卡，保留正常商品流
 hide_ai = switch,false,tag=隐藏商品页问一问,desc=隐藏商品页右下角「问一问」AI 助手按钮
@@ -30,49 +31,72 @@ DOMAIN,titan.yangkeduo.com,REJECT
 DOMAIN,titan-a.pinduoduo.com,REJECT
 DOMAIN,titan-b.pinduoduo.com,REJECT
 DOMAIN,titan-c.pinduoduo.com,REJECT
+DOMAIN,titan-d.pinduoduo.com,REJECT
 DOMAIN,titan-im.pinduoduo.com,REJECT
 DOMAIN,titan-v2.pinduoduo.com,REJECT
+DOMAIN,titan-ws.pinduoduo.com,REJECT
 DOMAIN,titan-im.yangkeduo.com,REJECT
 DOMAIN,titan-mt.yangkeduo.com,REJECT
 DOMAIN,longlink.pinduoduo.com,REJECT
+DOMAIN,longlink.yangkeduo.com,REJECT
 DOMAIN,quic.pinduoduo.com,REJECT
 DOMAIN,api-ipv6.pinduoduo.com,REJECT
 DOMAIN,api-ipv6.yangkeduo.com,REJECT
 DOMAIN,xg.pinduoduo.com,REJECT
-URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+\/ngrtt\/,REJECT
+DOMAIN,xg.yangkeduo.com,REJECT
+URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/ngrtt\/,REJECT
+URL-REGEX,^http:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/ngrtt\/,REJECT
 
 # 拼多多私有 HTTPDNS 与裸 IP 加密调度通道拦截
 IP-CIDR,114.110.96.0/23,REJECT,no-resolve
 IP-CIDR,101.35.204.35/32,REJECT,no-resolve
 IP-CIDR,101.35.212.35/32,REJECT,no-resolve
+IP-CIDR,81.69.130.131/32,REJECT,no-resolve
+IP-CIDR,81.69.130.121/32,REJECT,no-resolve
+IP-CIDR,121.5.84.85/32,REJECT,no-resolve
 AND,((URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/d\d?\?),(USER-AGENT,*pinduoduo*)),REJECT
 AND,((URL-REGEX,^http:\/\/\[[0-9a-fA-F:]+\](?:\/v?\d+)?\/d\d?\?),(USER-AGENT,*pinduoduo*)),REJECT
 URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/d[0-9]+(?:\?|$),REJECT
 URL-REGEX,^http:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/d[0-9]+(?:\?|$),REJECT
-IP-CIDR,81.69.130.131/32,REJECT,no-resolve
-IP-CIDR,81.69.130.121/32,REJECT,no-resolve
 
-# 阻断 Titan 私有协议（裸 TCP 连拼多多域名或网关网段 80/443 端口，非 HTTP/HTTPS）
-AND,((DOMAIN-SUFFIX,pinduoduo.com),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
-AND,((DOMAIN-SUFFIX,yangkeduo.com),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
-AND,((DOMAIN-SUFFIX,pinduoduo.net),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
-AND,((IP-CIDR,36.152.46.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
-AND,((IP-CIDR,117.185.242.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
-AND,((IP-CIDR,117.185.244.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
-AND,((IP-CIDR,183.194.214.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS)))),REJECT
+# 阻断裸 IP Titan 私有协议（仅拦截无 SNI 域名的裸 TCP 80/443，正常 HTTPS 域名连接一律豁免）
+AND,((IP-CIDR,36.152.46.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,117.185.242.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,117.185.244.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,183.194.214.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,114.110.98.0/23,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,49.235.102.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,81.69.104.17/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,81.69.104.33/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,81.69.105.47/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,81.69.105.56/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,81.69.116.33/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,81.69.204.21/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,81.69.208.23/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,111.231.95.17/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,111.231.130.223/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,212.129.232.162/32,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,101.226.73.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,101.226.147.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,101.226.152.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,180.163.214.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,58.217.134.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,116.128.184.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,220.196.137.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,223.167.252.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
+AND,((IP-CIDR,58.240.182.0/24,no-resolve),(OR,((DEST-PORT,80),(DEST-PORT,443))),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,HTTPS))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn)))),REJECT
 
-# 埋点、APM 性能日志与预推流拦截
+# 埋点与 APM 性能日志拦截（放行 cdl-1 / cdl-p2 页面组件包 CDN）
 DOMAIN,th.pinduoduo.com,REJECT
 DOMAIN,th-a.pinduoduo.com,REJECT
 DOMAIN,th-b.pinduoduo.com,REJECT
+DOMAIN,th.yangkeduo.com,REJECT
 DOMAIN,ta.pinduoduo.com,REJECT
 DOMAIN,ta-a.pinduoduo.com,REJECT
+DOMAIN,ta.yangkeduo.com,REJECT
 DOMAIN,abtk.pinduoduo.com,REJECT
 DOMAIN,apm.pinduoduo.com,REJECT
 DOMAIN,apm-a.pinduoduo.com,REJECT
-DOMAIN,cdl-1.pddpic.com,REJECT
-DOMAIN,cdl-p2.pddpic.com,REJECT
-DOMAIN,cd-1.pddpic.com,REJECT
 
 # 核心接口与静态资源直连快速通道
 DOMAIN-SUFFIX,pinduoduo.com,DIRECT
@@ -85,20 +109,20 @@ DOMAIN-SUFFIX,pddugc.com,DIRECT
 # 明文 HTTPDNS、/d5 与 /ngrtt/ 在 Rewrite 层直接断开连接
 ^http:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/d[0-9]+(?:\?|$) reject
 ^http:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/d[0-9]+(?:\?|$) reject
-^http:\/\/(?:114\.110\.9[67]\.[0-9]+|101\.35\.204\.35|101\.35\.212\.35|81\.69\.130\.131|81\.69\.130\.121)(?::[0-9]+)?\/ reject
-^http:\/\/(?:(?:[0-9]+\.){3}[0-9]+|xg\.pinduoduo\.com)(?::[0-9]+)?\/ngrtt\/ reject
+^http:\/\/(?:114\.110\.9[67]\.[0-9]+|101\.35\.204\.35|101\.35\.212\.35|81\.69\.130\.131|81\.69\.130\.121|121\.5\.84\.85)(?::[0-9]+)?\/ reject
+^http:\/\/(?:(?:[0-9]+\.){3}[0-9]+|\[[0-9a-fA-F:]+\]|xg\.(?:pinduoduo|yangkeduo)\.com)(?::[0-9]+)?\/ngrtt\/ reject
 
-# 开屏广告、网页浮层弹窗、搜索热词推广、聊天页与个人中心/订单/收藏底部推荐瀑布流 0ms 本地回空 JSON
-^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash(?:\?|$) reject-dict
+# 开屏广告、网页浮层弹窗、搜索热词推广、聊天页/个人中心/订单/收藏底部推荐瀑布流与商品页弹窗 0ms 本地回空 JSON
+^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/cappuccino\/splash(?:\?|$) reject-dict
 ^https?:\/\/m\.pinduoduo\.net\/(?:vlayer_tab_popup\.html|mhu_lucky_prefetch\.json) reject-dict
-^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/(?:search_hotquery|api\/(?:zaire_biz\/chat\/resource\/get_list_data|caterham\/v\d+\/query\/(?:new_chat_group|personal|my_order_group|order_express_group|order_detail_group|likes)(?:_elder)?|aristotle\/(?:unrated_order_for_unreceived_tab|query_order_list_tabs_element)|engels\/(?:reviews\/require\/append|wait\/receive\/review)|brand-olay\/goods_detail\/bybt_guide|buffon\/nasus\/recommend|alexa\/goods\/back_up|phantom\/gbdbpdv\/extra|manufacturer\/cross\/shortcut\/list|tyrion\/arec_list|dunkirk\/liveactivity\/push\/create\/url\/report))(?:\?|$) reject-dict
+^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:search_hotquery|api\/(?:zaire_biz\/chat\/resource\/get_list_data|caterham\/v\d+\/query\/(?:new_chat_group|personal|my_order_group|order_express_group|order_detail_group|likes)(?:_elder)?|aristotle\/(?:unrated_order_for_unreceived_tab|query_order_list_tabs_element)|engels\/(?:reviews\/require\/append|wait\/receive\/review)|brand-olay\/goods_detail\/bybt_guide|oak\/integration\/render\/banner_popup|goods_detail_lego_pages\/get_config\/banner_popup|buffon\/nasus\/recommend|alexa\/goods\/back_up|phantom\/gbdbpdv\/extra|manufacturer\/cross\/shortcut\/list|tyrion\/arec_list|dunkirk\/liveactivity\/push\/create\/url\/report))(?:\?|$) reject-dict
 
 [Script]
 # 一、全屏弹窗层、首页底部悬浮领券条与多多视频红点轮询：请求阶段本地 0ms 秒回
-http-request ^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=2, requires-body=false, timeout=8, tag=PDDPure-LocalMock
+http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=3, requires-body=false, timeout=8, tag=PDDPure-LocalMock
 
-# 二、接管拼多多标准版与长辈版首页、底栏/顶栏、个人中心、商品详情与订单页净化
-http-response ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+)|order\/|search(?:\?|$))|mobile\.yangkeduo\.com\/proxy\/api\/api\/express\/post\/waybill\/red_packet\/goods_list)(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=2, requires-body=true, timeout=10, argument={keep_chat,keep_cat_tab,clean_top_opts,hide_icon_set,hide_banners,keep_subsidy,clean_personal,clean_feed_ad,hide_ai}, tag=PDDPure-Core
+# 二、接管拼多多标准版与长辈版首页、底栏/顶栏、拼小圈、个人中心、商品详情与订单页净化
+http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=3, requires-body=true, timeout=10, argument={keep_chat,keep_cat_tab,clean_top_opts,hide_icon_set,hide_banners,keep_subsidy,hide_timeline,clean_personal,clean_feed_ad,hide_ai}, tag=PDDPure-Core
 
 [MitM]
 hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net
