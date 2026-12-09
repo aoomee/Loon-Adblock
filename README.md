@@ -16,7 +16,7 @@
 | [**美团**](./plugins/Meituan.lpx) | 清理开屏、热词与推荐流，隐藏视频与小团 AI 标签 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FMeituan.lpx) |
 | [**朴朴超市**](./plugins/Pupu.lpx) | 移除开屏、弹窗与推广推荐内容 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FPupu.lpx) |
 | [**高德地图**](./plugins/Amap.lpx) | 移除开屏、打车/导航推广、搜索热词与 AI 入口 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FAmap.lpx) |
-| [**滴滴出行**](./plugins/Didi.lpx) | 移除开屏、弹窗与乘车页推广内容 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FDidi.lpx) |
+| [**滴滴出行**](./plugins/Didi.lpx) | 解除证书固定，移除开屏、弹窗、全业务线推广及行程/我的页冗余 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FDidi.lpx) |
 | [**车来了**](./plugins/CheLaiLe.lpx) | 屏蔽广告接口、营销流量位与第三方广告 SDK | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FCheLaiLe.lpx) |
 | [**铁路 12306**](./plugins/12306.lpx) | 移除开屏广告 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2F12306.lpx) |
 | [**航旅纵横**](./plugins/Umetrip.lpx) | 清理开屏、运营位、信息流与会员营销推广 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FUmetrip.lpx) |
