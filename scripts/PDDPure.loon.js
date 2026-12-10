@@ -33,15 +33,18 @@
       show_ai: o.show_ai !== false
     };
   };
-  const cfg = normCfg(getCfg());
-
-  // 0. 请求阶段：App 内「去广告设置」与弹窗/红点 0ms 本地秒回
+  // 0. 请求阶段：弹窗/红点/消息页底部推荐流 0ms 极速秒回（不读持久化存储，降低延迟并消除消息页闪现）
   if (typeof $response === "undefined") {
-    if (/^https?:\/\/(?:m\.pinduoduo\.net|mobile\.yangkeduo\.com|mobile\.pinduoduo\.com)\/pddpure\//.test(url)) return settingsPage();
+    if (/^https?:\/\/(?:m\.pinduoduo\.net|mobile\.yangkeduo\.com|mobile\.pinduoduo\.com)\/pddpure\//.test(url)) {
+      const cfg = normCfg(getCfg());
+      return settingsPage(cfg);
+    }
     const LOCAL = [
       [/\/api\/growth\/nagato\/app\/index\/gather(?:\?|$)/, '{"newer_index_banner":{"valid_data":false},"push_banner":{"valid_data":false}}'],
       [/\/api\/light\/live_tab\/query\/live_red_dot(?:\?|$)/, '{"success":true,"error_code":1000000,"result":{"red_dot_result_list":[]}}'],
       [/\/api\/(?:aquarius|flow)\/hungary\/(?:window\/)?global\//, '{"result":{"list":[]},"list":[]}'],
+      [/\/api\/zaire_biz\/chat\/resource\/get_list_data(?:\?|$)/, '{"success":true,"error_code":1000000,"result":{"list":[]},"data":[],"list":[]}'],
+      [/\/api\/caterham\/v\d+\/query\//, '{"success":true,"error_code":1000000,"data":[],"list":[],"goods_list":[],"has_more":false,"result":{"list":[],"goods_list":[],"has_more":false}}'],
       [/\/api\/(?:oak\/integration\/render\/banner_popup|goods_detail_lego_pages\/get_config\/banner_popup)(?:\?|$)/, '{}']
     ];
     for (const [re, b] of LOCAL) {
@@ -58,6 +61,7 @@
     return $done({});
   }
   const rawBody = $response.body;
+  const cfg = normCfg(getCfg());
 
   // 1. 开关：全部来自 App 内「去广告设置」
   const args = {
@@ -73,15 +77,22 @@
     hide_ai: cfg.show_ai ? 0 : 1
   };
 
-  // 2. 词法级 64 位长整数无损 JSON 解析与序列化
-  const JSON_TOKEN_BIGINT_RE = /"(?:\\.|[^"\\])*"|(-?\d{16,})(?!\s*[.eE\d])/g;
+  // 2. 词法级 64 位长整数无损 JSON 解析与序列化（无回溯正则 + 无长整数快路径，大幅降低大包解析耗时）
+  const HAS_BIGINT_RE = /\d{16}/;
+  const JSON_TOKEN_BIGINT_RE = /"[^"\\]*(?:\\.[^"\\]*)*"|(-?\d{16,})(?!\s*[.eE\d])/g;
   const BIGINT_UNQUOTE_RE = /"__PDD_BI_(-?\d{16,})__"/g;
+  let hasProtectedBigInt = false;
   function parseSafe(str) {
-    const safeStr = str.replace(JSON_TOKEN_BIGINT_RE, (match, num) => (num ? `"__PDD_BI_${num}__"` : match));
+    if (!HAS_BIGINT_RE.test(str)) return JSON.parse(str);
+    const safeStr = str.replace(JSON_TOKEN_BIGINT_RE, (match, num) => {
+      if (num) { hasProtectedBigInt = true; return `"__PDD_BI_${num}__"`; }
+      return match;
+    });
     return JSON.parse(safeStr);
   }
   function stringifySafe(obj) {
-    return JSON.stringify(obj).replace(BIGINT_UNQUOTE_RE, "$1");
+    const out = JSON.stringify(obj);
+    return hasProtectedBigInt ? out.replace(BIGINT_UNQUOTE_RE, "$1") : out;
   }
 
   function cleanLinkPage(link) {
@@ -94,8 +105,9 @@
   }
 
   try {
-    // 百亿补贴页悬浮挂件（惊喜券）、页面弹窗、退出挽留弹窗与底部条
+    // 百亿补贴页悬浮挂件（惊喜券）、页面弹窗、退出挽留弹窗与底部条（预检直通）
     if (url.includes("/api/brand-hermes-special-api/widget/getall")) {
+      if (!/(?:widget|pop|float|bar|notify|atmosphere|group)/i.test(rawBody)) return $done({});
       const w = parseSafe(rawBody);
       let hit = false;
       if (w && w.result && typeof w.result === "object" && !Array.isArray(w.result)) {
@@ -111,28 +123,26 @@
       return $done({ body: rawBody.replace(/"list"\s*:\s*\[[\s\S]*\]/, '"list":[]') });
     }
 
-    // 首页与分类瀑布流 (/api/alexa/cells/hub/v3) 极速直通预检
+    // 首页与分类瀑布流 (/api/alexa/cells/hub/v3) 0ms 零解析直通预检：无广告角标、无 card_type 且无非 0 type 时直接放行，避免整包解析卡顿
     if (url.includes("/api/alexa/cells/hub/")) {
       if (!args.clean_feed_ad) return $done({});
-      if (!rawBody.includes('"need_ad_logo":true') && !rawBody.includes('"card_type"')) {
-        const quickObj = parseSafe(rawBody);
-        const gl = quickObj && quickObj.data && quickObj.data.goods_list;
-        if (!Array.isArray(gl)) return $done({});
-        const hasNonGoodsBanner = gl.some(
-          (it) => !it || (it.type !== undefined && it.type !== 0 && !(it.data && it.data.goods_id))
-        );
-        if (!hasNonGoodsBanner) return $done({});
-        quickObj.data.goods_list = gl.filter(
-          (it) => it && (it.type === undefined || it.type === 0 || Boolean(it.data && it.data.goods_id))
-        );
-        return $done({ body: stringifySafe(quickObj) });
+      if (!rawBody.includes('"need_ad_logo":true') && !rawBody.includes('"card_type"') && !/"type"\s*:\s*[1-9]/.test(rawBody)) {
+        return $done({});
       }
     }
 
-    // 商品详情页大响应快速预检
+    // 商品详情页、订单页与搜索页大响应 0ms 零解析预检
     if (url.includes("/api/oak/integration/render")) {
       const needAi = args.hide_ai && rawBody.includes('"ai_entrance"');
-      if (!needAi && !/"(?:bottom_section_list|bottom_section|float_info)"/.test(rawBody)) return $done({});
+      if (!needAi && !rawBody.includes('"bottom_section_list"') && !rawBody.includes('"bottom_section"') && !rawBody.includes('"float_info"')) {
+        return $done({});
+      }
+    } else if (url.includes("/api/aristotle/order_list_v")) {
+      if (!rawBody.includes("order_growth_tip")) return $done({});
+    } else if (url.includes("/order/")) {
+      if (!rawBody.includes("marketing_banner_vo") && !rawBody.includes("banner_above_recommend")) return $done({});
+    } else if (/\/search(?:\?|$)/.test(url)) {
+      if (!rawBody.includes('"expansion"')) return $done({});
     }
 
     const obj = parseSafe(rawBody);
@@ -254,10 +264,11 @@
           }
         }
 
-        // (e) 去除首页顶部「多多买菜」「百亿补贴」横卡、大促横幅、新老用户专区与搜索框预填广告词
+        // (e) 去除首页顶部大促横幅、新老用户专区与搜索框预填广告词；开启「百亿补贴专区」时兼容放行单卡与百亿补贴/多多买菜双列共享容器
         if (args.hide_banners) {
+          const isSubsidyOrDual = (name) => /billion_subsidy|subsidy|bybt|fresh_info|maicai|mai_cai|double_card|dual_card/i.test(String(name || ""));
           res.carousel_banner_visible = false;
-          if (res.template_ext && typeof res.template_ext === "object" && res.template_ext.is_show_mc) {
+          if (!args.keep_subsidy && res.template_ext && typeof res.template_ext === "object" && res.template_ext.is_show_mc) {
             res.template_ext.is_show_mc = false;
             modified = true;
           }
@@ -274,6 +285,7 @@
             "old_user_zone_v2",
             "ad_module"
           ]) {
+            if (args.keep_subsidy && /fresh_info/i.test(directKey)) continue;
             if (directKey in res) {
               delete res[directKey];
               modified = true;
@@ -287,11 +299,22 @@
               }
             }
           }
+          const keptDyKeys = new Set();
+          const deletedDyKeys = new Set();
           if (res.dy_module && typeof res.dy_module === "object") {
+            const isPromoDyKey = (name) => /irregular_banner|new_user_zone|old_user_zone|ad_module|jiyun|community_goods/i.test(String(name || ""));
             for (const dk of Object.keys(res.dy_module)) {
-              if (args.keep_subsidy && dk.includes("billion_subsidy")) continue;
-              if (!args.hide_timeline && isTimelineKey(dk)) continue;
+              if (!args.hide_timeline && isTimelineKey(dk)) { keptDyKeys.add(dk); continue; }
+              if (args.keep_subsidy && !isPromoDyKey(dk) && !(args.hide_timeline && isTimelineKey(dk))) {
+                if (isSubsidyOrDual(dk)) { keptDyKeys.add(dk); continue; }
+                let rawVal = "";
+                try { rawVal = JSON.stringify(res.dy_module[dk]) || ""; } catch (_) {}
+                const hasSubsidyContent = rawVal.includes("百亿补贴") || /billion_subsidy|brand_activity|bybt/i.test(rawVal);
+                const isTimelineContent = args.hide_timeline && rawVal.includes("拼小圈") && !rawVal.includes("百亿补贴");
+                if (hasSubsidyContent && !isTimelineContent) { keptDyKeys.add(dk); continue; }
+              }
               delete res.dy_module[dk];
+              deletedDyKeys.add(dk);
               modified = true;
             }
           }
@@ -307,11 +330,7 @@
               "old_user_zone_v2",
               "ad_module",
               "jiyun_entrance",
-              "community_goods",
-              "recommend_fresh_info",
-              "recommend_fresh_info_lite",
-              "fresh_info",
-              "maicai_entrance"
+              "community_goods"
             ]);
             if (args.hide_icon_set) {
               dropModules.add("icon_set");
@@ -322,14 +341,19 @@
               dropModules.add("billion_subsidy_entrance");
               dropModules.add("billion_subsidy_entrance_dy");
               dropModules.add("billion_subsidy_entrance_lite");
+              dropModules.add("recommend_fresh_info");
+              dropModules.add("recommend_fresh_info_lite");
+              dropModules.add("fresh_info");
+              dropModules.add("maicai_entrance");
             }
             const beforeLen = res.module_order.length;
             res.module_order = res.module_order.filter((m) => {
               if (!m || !m.module_name) return false;
               const mn = String(m.module_name);
+              if (keptDyKeys.has(mn)) return true;
+              if (deletedDyKeys.has(mn)) return false;
               if (dropModules.has(mn)) return false;
-              if (mn.includes("fresh_info") || mn.includes("maicai")) return false;
-              if (!args.keep_subsidy && mn.includes("billion_subsidy")) return false;
+              if (!args.keep_subsidy && isSubsidyOrDual(mn)) return false;
               return true;
             });
             if (res.module_order.length !== beforeLen) modified = true;
@@ -463,7 +487,7 @@
   }
 
   // App 内「去广告设置」页面（本地生成，不经过拼多多服务器）
-  function settingsPage() {
+  function settingsPage(cfg) {
     const reply = (status, type, body) => {
       const headers = { "Content-Type": type, "Cache-Control": "no-store" };
       return IS_QX
