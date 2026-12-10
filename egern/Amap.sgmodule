@@ -1,0 +1,44 @@
+#!name=高德地图去广告
+#!desc=全版本 Egern 兼容版（纯 JS 脚本，不依赖 response_jq）：移除开屏、首页/打车/导航/POI 详情推广、搜索热词与 AI 入口，精简我的页面。
+#!author=可莉, 树先生, aoomee
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
+#!category=去广告
+
+[Rule]
+AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch"),(USER-AGENT,"AMapiPhone*")),REJECT
+AND,((DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT
+
+[Map Local]
+^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-assets\? data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs\? data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/ai\.amap\.com\/v1\/ai_rec\/(?:home_qs|nav_start) data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5\.amap\.com\/ws\/info_bff\/rankingCard\? data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured\? data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_adv data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource(?:\/home)?\? data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5-zb\.amap\.com\/ws\/fluorite\/resource data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/(?:remark\/satisfactionConf|feedback\/get_card_questions) data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/pay\/web\/paySuccess\/info\/request data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5\.amap\.com\/ws\/aos\/activity\/bus\/sign\/task data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/(?:driving|bus_only_refresh) data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/m5\.amap\.com\/ws\/aos_public_travel\/recommend_plan data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https:\/\/render\.amap\.com\/ws\/render\/api\/data data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+
+[Script]
+Amap_Updatable = type=http-response,pattern=^https:\/\/m5\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable\/1\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=15
+Amap_Mine = type=http-response,pattern=^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+Amap_SceneRecommend = type=http-response,pattern=^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+Amap_ToolsList = type=http-response,pattern=^https:\/\/sns\.amap\.com\/ws\/opc\/tools\/list\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+Amap_AfSearch = type=http-response,pattern=^https:\/\/info\.amap\.com\/ws\/c3frontend\/af-search\/search\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+Amap_CarOrder = type=http-response,pattern=^https:\/\/m5-zb\.amap\.com\/ws\/boss\/car\/order\/content_info\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+Amap_Hitch = type=http-response,pattern=^https:\/\/m5-zb\.amap\.com\/ws\/amap\/hitch\/passenger\/content_info\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+Amap_RaiseList = type=http-response,pattern=^https:\/\/center\.amap\.com\/ws\/amc\/server\/conv\/raise_list\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+Amap_Sug = type=http-response,pattern=^https:\/\/info\.amap\.com\/ws\/shield\/search_business\/process\/middleLayer\/sug\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+Amap_PoiDetail = type=http-response,pattern=^https:\/\/info\.amap\.com\/ws\/shield\/search\/poi\/detail\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=15
+Amap_NearRecommend = type=http-response,pattern=^https:\/\/m5\.amap\.com\/ws\/smartui\/near_recommend\?,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Amap.egern.js,requires-body=true,max-size=-1,timeout=10
+
+[MITM]
+hostname = %APPEND% m5.amap.com, m5-zb.amap.com, ai.amap.com, info.amap.com, sns.amap.com, center.amap.com, amap-aos-info-nogw.amap.com, render.amap.com

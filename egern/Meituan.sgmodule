@@ -1,0 +1,86 @@
+#!name=美团去广告
+#!desc=全版本 Egern 兼容版（纯 JS 脚本，不依赖 response_jq）：清理开屏、搜索热词、购物车横幅/推流与我的页底部推荐，隐藏视频与小团 AI 标签。
+#!author=ZenmoFeiShi, aoomee
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/ishowshu/loon/main/icon/meituan.png
+#!category=去广告
+#!arguments=hide_video_tab:true,hide_ai_tab:true,clean_search:true,clean_cart_mine_feed:true
+#!arguments-desc=默认全部开启(true)，如需保留某项改为 false 即可
+
+[Rule]
+AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,sankuai.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,dianping.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
+DOMAIN,shark-mt.meituan.com,REJECT
+DOMAIN,shark-default.meituan.com,REJECT
+DOMAIN,shark-dp.meituan.com,REJECT
+DOMAIN,shark-ps.meituan.com,REJECT
+DOMAIN,shark-wm.sankuai.com,REJECT
+DOMAIN,shark.dianping.com,REJECT
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+DOMAIN,httpdns.meituan.com,REJECT
+DOMAIN,httpdnsvip.meituan.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
+IP-CIDR,202.90.108.13/32,REJECT,no-resolve
+IP-CIDR,202.90.110.46/32,REJECT,no-resolve
+IP-CIDR,202.90.108.69/32,REJECT,no-resolve
+IP-CIDR,202.90.110.45/32,REJECT,no-resolve
+IP-CIDR,202.90.108.68/32,REJECT,no-resolve
+IP-CIDR,202.90.110.48/32,REJECT,no-resolve
+IP-CIDR,202.90.108.67/32,REJECT,no-resolve
+IP-CIDR,202.90.110.36/32,REJECT,no-resolve
+IP-CIDR,202.90.108.54/32,REJECT,no-resolve
+IP-CIDR,202.90.108.55/32,REJECT,no-resolve
+IP-CIDR,203.76.217.51/32,REJECT,no-resolve
+IP-CIDR,203.76.217.53/32,REJECT,no-resolve
+IP-CIDR,203.76.217.241/32,REJECT,no-resolve
+IP-CIDR,203.76.217.243/32,REJECT,no-resolve
+IP-CIDR,103.202.146.30/32,REJECT,no-resolve
+IP-CIDR,103.202.146.49/32,REJECT,no-resolve
+IP-CIDR,101.50.8.64/32,REJECT,no-resolve
+IP-CIDR,103.63.160.64/32,REJECT,no-resolve
+IP-CIDR,103.63.160.69/32,REJECT,no-resolve
+IP-CIDR,103.37.155.77/32,REJECT,no-resolve
+IP-CIDR,103.37.155.60/32,REJECT,no-resolve
+IP-CIDR,111.230.0.200/32,REJECT,no-resolve
+IP-CIDR,139.9.47.231/32,REJECT,no-resolve
+IP-CIDR,121.37.4.167/32,REJECT,no-resolve
+IP-CIDR,119.29.126.219/32,REJECT,no-resolve
+IP-CIDR,106.55.217.56/32,REJECT,no-resolve
+IP-CIDR,103.37.152.224/32,REJECT,no-resolve
+IP-CIDR,119.29.48.215/32,REJECT,no-resolve
+IP-CIDR,42.193.128.160/32,REJECT,no-resolve
+IP-CIDR6,2405:1480:3000:303b::303b/128,REJECT,no-resolve
+IP-CIDR6,2405:1480:1000:3::1e/128,REJECT,no-resolve
+IP-CIDR6,2405:1480:1000:4::15/128,REJECT,no-resolve
+IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
+
+[URL Rewrite]
+^https?:\/\/(?:httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\/ - reject
+^http:\/\/103\.37\.155\.60\/fetch - reject
+
+[Header Rewrite]
+http-request ^https?:\/\/apimobile\.meituan\.com\/(?:aggroup\/indexTab|group\/v1\/deal\/searchpage\/) header-del If-None-Match
+http-request ^https?:\/\/apimobile\.meituan\.com\/(?:aggroup\/indexTab|group\/v1\/deal\/searchpage\/) header-del If-Modified-Since
+http-request ^https?:\/\/mop\.meituan\.com\/(?:api\/entryModule\/startupPicture|mop\/entry\/shoppingCartEntry) header-del If-None-Match
+http-request ^https?:\/\/mop\.meituan\.com\/(?:api\/entryModule\/startupPicture|mop\/entry\/shoppingCartEntry) header-del If-Modified-Since
+http-request ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display header-del If-None-Match
+http-request ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display header-del If-Modified-Since
+http-request ^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig header-del If-None-Match
+http-request ^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig header-del If-Modified-Since
+
+[Script]
+Meituan_Tab = type=http-response,pattern=^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3,requires-body=true,max-size=-1,timeout=10,argument="hide_video_tab={{{hide_video_tab}}}&hide_ai_tab={{{hide_ai_tab}}}&clean_search={{{clean_search}}}&clean_cart_mine_feed={{{clean_cart_mine_feed}}}"
+Meituan_Feed = type=http-response,pattern=^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$),script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3,requires-body=true,max-size=-1,timeout=10,argument="hide_video_tab={{{hide_video_tab}}}&hide_ai_tab={{{hide_ai_tab}}}&clean_search={{{clean_search}}}&clean_cart_mine_feed={{{clean_cart_mine_feed}}}"
+Meituan_Mine = type=http-response,pattern=^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3,requires-body=true,max-size=-1,timeout=10,argument="hide_video_tab={{{hide_video_tab}}}&hide_ai_tab={{{hide_ai_tab}}}&clean_search={{{clean_search}}}&clean_cart_mine_feed={{{clean_cart_mine_feed}}}"
+Meituan_DefaultWord = type=http-response,pattern=^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/defaultword,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3,requires-body=true,max-size=-1,timeout=10,argument="hide_video_tab={{{hide_video_tab}}}&hide_ai_tab={{{hide_ai_tab}}}&clean_search={{{clean_search}}}&clean_cart_mine_feed={{{clean_cart_mine_feed}}}"
+Meituan_HotRecommend = type=http-response,pattern=^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3,requires-body=true,max-size=-1,timeout=10,argument="hide_video_tab={{{hide_video_tab}}}&hide_ai_tab={{{hide_ai_tab}}}&clean_search={{{clean_search}}}&clean_cart_mine_feed={{{clean_cart_mine_feed}}}"
+Meituan_AiHorn = type=http-response,pattern=^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3,requires-body=true,max-size=-1,timeout=10,argument="hide_video_tab={{{hide_video_tab}}}&hide_ai_tab={{{hide_ai_tab}}}&clean_search={{{clean_search}}}&clean_cart_mine_feed={{{clean_cart_mine_feed}}}"
+Meituan_CartBanner = type=http-response,pattern=^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3,requires-body=true,max-size=-1,timeout=10,argument="hide_video_tab={{{hide_video_tab}}}&hide_ai_tab={{{hide_ai_tab}}}&clean_search={{{clean_search}}}&clean_cart_mine_feed={{{clean_cart_mine_feed}}}"
+Meituan_Splash = type=http-response,pattern=^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3,requires-body=true,max-size=-1,timeout=10,argument="hide_video_tab={{{hide_video_tab}}}&hide_ai_tab={{{hide_ai_tab}}}&clean_search={{{clean_search}}}&clean_cart_mine_feed={{{clean_cart_mine_feed}}}"
+
+[MITM]
+hostname = %APPEND% apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com
