@@ -9,7 +9,7 @@
 | 软件名 | 说明 | 安装 |
 | :---: | :---: | :---: |
 | [**京东**](./plugins/JDPure.lpx) | 去广告、界面精简、隐藏直播讲解与阻断拉流 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FJDPure.lpx) |
-| [**拼多多**](./plugins/PDDPure.lpx) | 去广告、底栏与首页精简、个人中心净化 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FPDDPure.lpx) |
+| [**拼多多**](./plugins/PDDPure.lpx) | 去广告、百亿补贴页与个人中心净化，内置「去广告设置」独立控制百亿补贴与拼小圈 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FPDDPure.lpx) |
 | [**淘宝**](./plugins/Taobao.lpx) | 移除开屏广告与百亿补贴开屏，拦截埋点 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FTaobao.lpx) |
 | [**淘宝闪购**](./plugins/TaobaoFlashPure.lpx) | 淘宝闪购 / 饿了么去广告、界面精简与可视化首页按钮设置 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FTaobaoFlashPure.lpx) |
 | [**闲鱼**](./plugins/Goofish.lpx) | 移除开屏广告、信息流推广与冗余推荐 | [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Faoomee%2FLoon-Adblock%2Fmain%2Fplugins%2FGoofish.lpx) |

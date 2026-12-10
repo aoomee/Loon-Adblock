@@ -1,24 +1,12 @@
 #!name = 拼多多去广告
-#!desc = 拼多多去广告、底栏与首页精简、独立关闭拼小圈、个人中心净化、可选隐藏商品页问一问（兼容长辈版与 8.34.0+）。
+#!desc = 拼多多去广告与界面精简（含百亿补贴页净化），内置「个人中心 → 去广告设置」面板独立控制百亿补贴、顶部横栏、拼小圈与问一问。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/aoomee/Loon-Adblock
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PinDuoDuo.png
 #!tag = 去广告
 #!system = iOS,iPadOS
-#!date = 2026-12-09
+#!date = 2026-12-10
 #!loon_version = 3.2.1(734)
-
-[Argument]
-keep_chat = switch,true,tag=保留底栏聊天,desc=底栏保留「聊天」入口
-keep_cat_tab = switch,false,tag=保留底栏分类,desc=底栏保留「分类」入口
-clean_top_opts = select,"仅去图标","仅留推荐","保持原样",tag=精简首页顶栏,desc=首页顶部分类栏显示模式
-hide_icon_set = switch,true,tag=隐藏首页金刚区,desc=隐藏首页营销图标排与横滑金刚区
-hide_banners = switch,true,tag=隐藏大促横幅,desc=去除首页买菜横卡、大促横幅与搜索预填词
-keep_subsidy = switch,false,tag=保留百亿补贴,desc=首页保留「百亿补贴」入口
-hide_timeline = switch,true,tag=隐藏拼小圈,desc=独立关闭首页「拼小圈」动态入口（不受百亿补贴与横幅开关影响）
-clean_personal = switch,true,tag=精简个人中心,desc=去除月卡横幅、过期券红包、娱乐图标与底部推荐流
-clean_feed_ad = switch,true,tag=去除信息流广告,desc=剔除显式广告卡，保留正常商品流
-hide_ai = switch,false,tag=隐藏商品页问一问,desc=隐藏商品页右下角「问一问」AI 助手按钮
 
 [Rule]
 # 阻断 QUIC 与 Titan 私有长连接 / WebSocket 隧道，强制核心接口回退标准 HTTPS
@@ -119,10 +107,13 @@ DOMAIN-SUFFIX,pddugc.com,DIRECT
 
 [Script]
 # 一、全屏弹窗层、首页底部悬浮领券条与多多视频红点轮询：请求阶段本地 0ms 秒回
-http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=3, requires-body=false, timeout=8, tag=PDDPure-LocalMock
+http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=4, requires-body=false, timeout=8, tag=PDDPure-LocalMock
 
-# 二、接管拼多多标准版与长辈版首页、底栏/顶栏、拼小圈、个人中心、商品详情与订单页净化
-http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=3, requires-body=true, timeout=10, argument=[{keep_chat},{keep_cat_tab},{clean_top_opts},{hide_icon_set},{hide_banners},{keep_subsidy},{hide_timeline},{clean_personal},{clean_feed_ad},{hide_ai}], tag=PDDPure-Core
+# 二、App 内「去广告设置」页面（个人中心 → 服务区最后一个「去广告设置」），本地生成
+http-request ^https?:\/\/(?:m\.pinduoduo\.net|mobile\.yangkeduo\.com)\/pddpure\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=4, requires-body=false, timeout=10, tag=PDDPure-Settings
+
+# 三、接管拼多多标准版与长辈版首页、底栏/顶栏、拼小圈、百亿补贴页、个人中心、商品详情与订单页净化
+http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list|brand-hermes-special-api\/widget\/getall)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/PDDPure.loon.js?v=4, requires-body=true, timeout=10, tag=PDDPure-Core
 
 [MitM]
 hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net
