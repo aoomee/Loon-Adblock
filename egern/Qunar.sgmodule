@@ -1,0 +1,17 @@
+#!name=去哪儿去广告
+#!desc=清理去哪儿开屏、我的页推广、内容流、行程与机票/火车票广告。
+#!author=aoomee
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/qunar.png
+#!category=去广告
+
+[URL Rewrite]
+^https?:\/\/homefront\.qunar\.com\/front\/splash\/ad(?:\?|$) _ reject
+^https?:\/\/qde\.qunar\.com\/preload(?:\?|$) _ reject
+
+[Script]
+去哪儿去广告 = type=http-response,pattern=^https?:\/\/(?:slugger|minislugger|homefront|homeback|qbi|lang|qde|client)\.qunar\.com\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Qunar.loon.js,requires-body=true,max-size=-1,timeout=10
+去哪儿清理运行状态 = type=generic,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Qunar.loon.js,timeout=10
+
+[MITM]
+hostname = %APPEND% slugger.qunar.com, minislugger.qunar.com, homefront.qunar.com, homeback.qunar.com, qbi.qunar.com, lang.qunar.com, qde.qunar.com, client.qunar.com

@@ -1,0 +1,35 @@
+#!name=YouTube增强去广告
+#!desc=去除 YouTube 信息流、搜索、Shorts 与播放广告，支持后台播放、隐藏 Shorts、底栏精简、字幕翻译与频道屏蔽。
+#!author=devchristian1337, aoomee
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/YouTube.png
+#!category=去广告
+#!arguments=background_playback:false,playback_region:original,translation_enabled:false,translation_target:zh-CN,hide_home_shorts:false,hide_shorts_everywhere:false,hide_shorts_tab:false,hide_create_button:false,blocked_channels:,blocked_channels_url:,blocked_channels_update:false,log_enabled:false,quality_research:false,media_capture_mode:headers,log_level:info,capture_budget:32
+#!arguments-desc=background_playback(后台播放)；playback_region(播放请求地区)；translation_enabled(字幕翻译)；translation_target(字幕目标语言)；hide_home_shorts(隐藏首页 Shorts)；hide_shorts_everywhere(全站隐藏 Shorts)；hide_shorts_tab(隐藏底栏 Shorts)；hide_create_button(隐藏底栏创建按钮)；blocked_channels(屏蔽频道)；blocked_channels_url(远程屏蔽频道列表)；blocked_channels_update(定时更新屏蔽列表)；log_enabled(日志工具)；quality_research(画质分析采样)；media_capture_mode(媒体采样模式)；log_level(日志等级)；capture_budget(日志容量（MB）)
+
+[Rule]
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,youtubei-att.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+
+[Header Rewrite]
+http-response ^https://(?:[\w-]+\.)*googlevideo\.com(?::443)?/ header-replace Alt-Svc clear
+
+[Map Local]
+^https:\/\/[a-z0-9-]+\.googlevideo\.com\/initplayback data-type=text data="" status-code=200
+
+[Script]
+YouTube_定时更新屏蔽频道 = type=cron,cronexp="0 * * * *",script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/request.min.js,timeout=10,argument="blocked_channels_url={{{blocked_channels_url}}}"
+YouTube_字幕目标语言 = type=http-request,pattern=^https:\/\/(?:www\.|m\.)?youtube\.com\/api\/timedtext\?[^#]+$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/request.min.js,requires-body=false,max-size=-1,timeout=10,argument="translation_enabled={{{translation_enabled}}}&translation_target={{{translation_target}}}"
+YouTube_日志与导出 = type=http-request,pattern=^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(?:browse|next|search|reel\/reel_watch_sequence)(?:\?[^#]*)?$|^https:\/\/[\w-]+\.googlevideo\.com\/videoplayback\?[^#]*$|^http:\/\/youtube-logs\.invalid(?::80)?(?:\/[^#]*)?$|^https:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?[^#]*)?$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/request.min.js,requires-body=false,max-size=-1,timeout=10,argument="log_enabled={{{log_enabled}}}&log_level={{{log_level}}}&capture_budget={{{capture_budget}}}&background_playback={{{background_playback}}}&media_capture_mode={{{media_capture_mode}}}&quality_research={{{quality_research}}}"
+YouTube_配置请求处理 = type=http-request,pattern=^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.)?youtube\.com)\/youtubei\/v1\/log_event(?:\?[^#]*)?$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/request.min.js,requires-body=true,max-size=-1,timeout=10,binary-body-mode=true,argument="log_enabled={{{log_enabled}}}&log_level={{{log_level}}}&capture_budget={{{capture_budget}}}&playback_region={{{playback_region}}}"
+YouTube_媒体响应日志 = type=http-response,pattern=^https:\/\/[\w-]+\.googlevideo\.com\/(?:videoplayback|initplayback)(?:\?[^#]*)?$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/response.min.js,requires-body=false,max-size=-1,timeout=10,argument="log_enabled={{{log_enabled}}}&log_level={{{log_level}}}&capture_budget={{{capture_budget}}}"
+YouTube_Onesie_配置缓存 = type=http-response,pattern=^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.)?youtube\.com)\/youtubei\/v1\/(?:config|log_event)(?:\?[^#]*)?$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/response.min.js,requires-body=true,max-size=-1,timeout=10,binary-body-mode=true,argument="log_enabled={{{log_enabled}}}&log_level={{{log_level}}}&capture_budget={{{capture_budget}}}"
+YouTube_播放请求与广告配置处理 = type=http-request,pattern=^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(?:player|get_watch)(?:\?[^#]*)?$|^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/player\/ad_break(?:\?[^#]*)?$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/request.min.js,requires-body=true,max-size=-1,timeout=10,binary-body-mode=true,argument="log_enabled={{{log_enabled}}}&log_level={{{log_level}}}&capture_budget={{{capture_budget}}}&playback_region={{{playback_region}}}"
+YouTube_底栏按钮精简 = type=http-response,pattern=^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.)?youtube\.com)\/youtubei\/v1\/guide(?:\?[^#]*)?$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/response.min.js,requires-body=true,max-size=-1,timeout=10,binary-body-mode=true,argument="log_enabled={{{log_enabled}}}&log_level={{{log_level}}}&capture_budget={{{capture_budget}}}&hide_shorts_tab={{{hide_shorts_tab}}}&hide_create_button={{{hide_create_button}}}"
+YouTube_信息流广告与_Shorts_处理 = type=http-response,pattern=^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(browse|next|search)(\?[^#]*)?$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/response.min.js,requires-body=true,max-size=-1,timeout=10,binary-body-mode=true,argument="log_enabled={{{log_enabled}}}&log_level={{{log_level}}}&capture_budget={{{capture_budget}}}&hide_home_shorts={{{hide_home_shorts}}}&hide_shorts_everywhere={{{hide_shorts_everywhere}}}&blocked_channels={{{blocked_channels}}}&blocked_channels_url={{{blocked_channels_url}}}"
+YouTube_播放响应与后台播放 = type=http-response,pattern=^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(player|get_watch)(\?[^#]*)?$|^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/reel\/reel_watch_sequence(?:\?[^#]*)?$,script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/response.min.js,requires-body=true,max-size=-1,timeout=10,binary-body-mode=true,argument="log_enabled={{{log_enabled}}}&log_level={{{log_level}}}&capture_budget={{{capture_budget}}}&background_playback={{{background_playback}}}&quality_research={{{quality_research}}}"
+
+[MITM]
+hostname = %APPEND% youtubei.googleapis.com, youtubei-att.googleapis.com, youtube.com, www.youtube.com, m.youtube.com, music.youtube.com, *.googlevideo.com

@@ -1,0 +1,131 @@
+name: "闲鱼去广告"
+description: "移除闲鱼开屏广告、信息流推广、推荐标签与冗余资源。"
+author: "树先生"
+homepage: "https://github.com/aoomee/Loon-Adblock"
+icon: "https://raw.githubusercontent.com/ishowshu/loon/main/icon/goofish.png"
+
+rules:
+  - and:
+      match:
+        - url_regex:
+            match: "^http:\\/\\/.+\\/amdc\\/mobileDispatch"
+        - user_agent:
+            match: "%E9%97%B2%E9%B1%BC*"
+      policy: "REJECT"
+
+url_rewrites:
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlemtopsearch\\.item\\.search\\.activate\\/2\\.0"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlemtopsearch\\.search\\.discover\\/1\\.0"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.item\\.resell\\.recommendorhotcate\\/1\\.0"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlehome\\.idle\\.coin\\.nextfresh\\/1\\.0"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.playboy\\.recommend\\/1\\.0"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlecommerce\\.splash\\.ads"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlemtopsearch\\.item\\.search\\.activate"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.local\\.home\\.top"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.idle\\.trade\\.item\\.recommend\\.render"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlemtopsearch\\.detailpage\\.search\\.shade\\/"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.item\\.recommend\\.tab"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlemessage\\.user\\.query\\.top\\.resource"
+    location: "http://reject-dict/"
+
+body_rewrites:
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlemtopsearch\\.search\\.shade\\/"
+      filter: "del(.data)"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.user\\.strategy\\.list\\/"
+      filter: "del(.data)"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.group\\.myself\\.banner\\/"
+      filter: ".data.bannerList = []"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.playboy\\.recommend\\/2\\.0"
+      filter: ".data.recommends = [] | .data.items = [] | .data.next = false"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.fun\\.follow\\.often\\.visit"
+      filter: ".data.sections = []"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.circle\\.myself\\.banner\\/1\\.0"
+      filter: ".data.bannerList = []"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.circle\\.visited\\/1\\.0"
+      filter: ".data.visitedCircleList = []"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlemtopsearch\\.search\\.activate\\.tablist"
+      filter: ".data.tabList = []"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlehome\\.widget\\.refresh\\.get"
+      filter: ".data.homeTopList = []"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.trade\\.full\\.info"
+      filter: ".data.components |= map(select(.render != \"bannerVO\"))"
+  - response_jq:
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.trade\\.order\\.render\\/"
+      filter: "del(.data.bottomBarVO.benefitPointAtmosphere) | .data.components |= map(select(.render != \"meanTimeBuyVO\"))"
+
+scriptings:
+  - http_response:
+      name: "Script"
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlehome\\.home\\.nextfresh\\/"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+  - http_response:
+      name: "Script_2"
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.local\\.home\\/"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+  - http_response:
+      name: "Script_3"
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.idle\\.user\\.page\\.my\\.adapter\\/"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+  - http_response:
+      name: "Script_4"
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlehome\\.home\\.circle\\.list\\/"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+  - http_response:
+      name: "Script_5"
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.local\\.nearby\\.itemdetail\\.enter\\/"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+  - http_response:
+      name: "Script_6"
+      match: "^https:\\/\\/g-acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idlemtopsearch\\.search\\/"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+  - http_response:
+      name: "Script_7"
+      match: "^https:\\/\\/acs\\.m\\.goofish\\.com\\/gw\\/mtop\\.taobao\\.idle\\.local\\.flow\\.plat\\.section"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+
+mitm:
+  hostnames:
+    - "acs.m.goofish.com"
+    - "g-acs.m.goofish.com"

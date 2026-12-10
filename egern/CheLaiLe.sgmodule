@@ -1,0 +1,80 @@
+#!name=车来了去广告
+#!desc=屏蔽车来了广告接口、营销流量位、广告图片与第三方广告 SDK。
+#!author=CaoXiaoMann, aoomee
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Chelaile.png
+#!category=去广告
+
+[Rule]
+AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+DOMAIN,ad.chelaile.net.cn,REJECT
+DOMAIN,atrace.chelaile.net.cn,REJECT
+DOMAIN,logs.chelaile.net.cn,REJECT
+DOMAIN-SUFFIX,smartimg.chelaile.net.cn,REJECT
+DOMAIN-SUFFIX,yg84.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN,lf-cdn-tos.bytescm.com,REJECT
+DOMAIN,webcast-open.douyin.com,REJECT
+DOMAIN,mssdk.volces.com,REJECT
+DOMAIN,apmplus.volces.com,REJECT
+DOMAIN,vod-license-m.volccdn.com,REJECT
+DOMAIN,mi.gdt.qq.com,REJECT
+DOMAIN,win.gdt.qq.com,REJECT
+DOMAIN,v2mi.gdt.qq.com,REJECT
+DOMAIN,c3.gdt.qq.com,REJECT
+DOMAIN,v.gdt.qq.com,REJECT
+DOMAIN,t.gdt.qq.com,REJECT
+DOMAIN,v3.gdt.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,sdkquic.e.qq.com,REJECT
+DOMAIN,tdid.m.qq.com,REJECT
+DOMAIN,pgdt.ugdtimg.com,REJECT
+DOMAIN,adsmind.ugdtimg.com,REJECT
+DOMAIN,qzs.gdtimg.com,REJECT
+DOMAIN,tencent-ssp.66mobi.com,REJECT
+DOMAIN-SUFFIX,mobads.baidu.com,REJECT
+DOMAIN,mobads-logs.baidu.com,REJECT
+DOMAIN-SUFFIX,pos.baidu.com,REJECT
+DOMAIN-SUFFIX,sofire.baidu.com,REJECT
+DOMAIN,nadvideo2.baidu.com,REJECT
+DOMAIN,feed-image.baidu.com,REJECT
+DOMAIN-SUFFIX,jomoxc.com,REJECT
+DOMAIN-SUFFIX,1rtb.com,REJECT
+DOMAIN,rtb.julang.taobao.com,REJECT
+DOMAIN,qh-material.taobao.com,REJECT
+DOMAIN,gungnir.xiaojukeji.com,REJECT
+DOMAIN,orzonera.yingt.fun,REJECT
+DOMAIN,ali-stats.jpush.cn,REJECT
+DOMAIN,gd-stats.jpush.cn,REJECT
+
+[URL Rewrite]
+^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/goocity\/flowPos\/home _ reject
+^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/goocity\/flowPos\/home _ reject
+^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/adpub\/.* _ reject
+^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/adpub\/.* _ reject
+^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/encourage\/activity\/control _ reject
+^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/encourage\/activity\/control _ reject
+^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/content\/agg\/tab\/info _ reject
+^https?:\/\/cdn\.web\.chelaile\.net\.cn\/info-flow\/ _ reject
+^https?:\/\/web\.chelaile\.net\.cn\/api\/operative_position\/ _ reject
+^https?:\/\/www\.chelaile\.net\.cn\/feserver\/vip-page\/api\/adpub\/ _ reject
+^https?:\/\/(api|cdn\.api)\.chelaile(?:app)?(?:\.net)?\.cn\/DataAnalysisInfo\/.* _ reject
+^https?:\/\/[^\/]*chelaile\.net\.cn\/goocity\/advert\/.* _ reject
+^https?:\/\/[^\/]*chelaileapp\.cn\/goocity\/advert\/.* _ reject
+
+[Map Local]
+^https?:\/\/pic1\.chelaile\.net\.cn\/adv\/.* data-type=tiny-gif status-code=200
+^https?:\/\/image3\.chelaile\.net\.cn\/qb5ZXXzk\.png.* data-type=tiny-gif status-code=200
+^https?:\/\/quanyi\.yh-jiudian\.com\/activity8\/.* data-type=tiny-gif status-code=200
+^https?:\/\/[^\/]*chelaile\.net\.cn\/feserver\/vip-page\/images\/.* data-type=tiny-gif status-code=200
+^https?:\/\/[^\/]*chelaileapp\.cn\/feserver\/vip-page\/images\/.* data-type=tiny-gif status-code=200
+
+[Script]
+车来了流量位清理 = type=http-response,pattern=^https?:\/\/(api|cdn\.api)\.chelaile(?:app)?(?:\.net)?\.cn\/goocity\/flowPos\/listByPos,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/CheLaiLe.loon.js,requires-body=true,max-size=-1,timeout=10
+
+[MITM]
+hostname = %APPEND% api.chelaile.net.cn, cdn.api.chelaile.net.cn, api.chelaileapp.cn, cdn.api.chelaileapp.cn, web.chelaile.net.cn, cdn.web.chelaile.net.cn, www.chelaile.net.cn, image3.chelaile.net.cn, pic1.chelaile.net.cn, quanyi.yh-jiudian.com

@@ -1,0 +1,61 @@
+name: "朴朴超市去广告"
+description: "移除朴朴超市开屏、弹窗与推广推荐内容。"
+author: "树先生, 可莉"
+homepage: "https://github.com/aoomee/Loon-Adblock"
+icon: "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PuPuMall.png"
+
+url_rewrites:
+  - match: "^http:\\/\\/139\\.196\\.12\\.179:8053\\/httpdns\\/"
+    location: "http://reject/"
+  - match: "^http:\\/\\/106\\.55\\.220\\.18:8053\\/httpdns\\/"
+    location: "http://reject/"
+  - match: "^http:\\/\\/54\\.222\\.159\\.138:8053\\/httpdns\\/"
+    location: "http://reject/"
+  - match: "^http:\\/\\/101\\.42\\.130\\.147\\/httpdns\\/resolve\\/"
+    location: "http://reject/"
+  - match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/member_card\\/index\\/my"
+    location: "http://reject/"
+  - match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/marketing\\/advertisement\\/hub\\/camel\\/search_input_ranking"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/assets\\/discount\\/order"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/marketing\\/channel\\/global_redeem\\/top_tip\\/v2"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/recommendation\\/hub\\/interests\\/products\\/v2"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/member_card\\/premium\\/user_center"
+    location: "http://reject-dict/"
+
+body_rewrites:
+  - response_jq:
+      match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/notification\\/message_center\\/unread_number"
+      filter: ".data = []"
+  - response_jq:
+      match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/search\\/hot_keywords\\/v3"
+      filter: ".data = []"
+  - response_jq:
+      match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/search\\/hub\\/search_box\\/products\\/v6"
+      filter: ".data.feed_banner_cards = []"
+  - response_jq:
+      match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/order_settlement\\/detail"
+      filter: ".data.member_card_v2 = []"
+
+scriptings:
+  - http_response:
+      name: "Script"
+      match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/marketing\\/advertisement\\/v1"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+  - http_response:
+      name: "Script_2"
+      match: "^https:\\/\\/j1\\.pupuapi\\.com\\/client\\/order\\/orders\\/list\\/v4"
+      script_url: ""
+      body_required: false
+      timeout: 10
+      max_size: 4194304
+
+mitm:
+  hostnames:
+    - "j1.pupuapi.com"

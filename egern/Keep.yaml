@@ -1,0 +1,48 @@
+name: "Keep去广告"
+description: "移除 Keep 开屏广告、弹窗与推广内容。"
+author: "树先生"
+homepage: "https://github.com/aoomee/Loon-Adblock"
+icon: "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Keep.png"
+
+rules:
+  - domain:
+      match: "hc-ssp.sm.cn"
+      policy: "REJECT"
+  - domain:
+      match: "httpdns.calorietech.com"
+      policy: "REJECT"
+
+url_rewrites:
+  - match: "^https:\\/\\/kad\\.gotokeep\\.com\\/op-engine-webapp\\/v\\d\\/ad"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api\\.gotokeep\\.com\\/op-engine-webapp\\/v\\d\\/ad\\/preload"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api\\.gotokeep\\.com\\/search\\/v5\\/hotCourse\\/list"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api\\.gotokeep\\.com\\/search\\/v4\\/hotword\\/list\\?"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api\\.gotokeep\\.com\\/search\\/v6\\/default\\/keyword\\/list\\?"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api\\.gotokeep\\.com\\/anno\\/v1\\/upgrade\\/check$"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api\\.gotokeep\\.com\\/guide-webapp\\/v1\\/popup\\/getPopUp"
+    location: "http://reject-dict/"
+
+body_rewrites:
+  - response_jq:
+      match: "^https:\\/\\/api\\.gotokeep\\.com\\/twins\\/v1\\/social\\/tab\\/friends"
+      filter: ".data.modules |= map(select(.positions | type == \"object\" and (has(\"recommendReason\") | not) and (has(\"recommendUsers\") | not)))"
+
+scriptings:
+  - http_response:
+      name: "底部tab、发现tab项的顶部"
+      match: "^https:\\/\\/api\\.gotokeep\\.com\\/config\\/v3\\/basic\\?"
+      script_url: ""
+      body_required: true
+      timeout: 10
+      max_size: 4194304
+
+mitm:
+  hostnames:
+    - "api.gotokeep.com"
+    - "kad.gotokeep.com"

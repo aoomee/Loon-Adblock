@@ -1,0 +1,88 @@
+#!name=淘宝闪购去广告
+#!desc=淘宝闪购（饿了么 12.11+）去广告、订单页/搜索页净化与界面精简，内置「我的 → 全部功能 → 去广告设置」开关面板。
+#!author=Hey-sayiwanna
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/taobaoflash.png
+#!category=去广告
+
+[Rule]
+AND,((DOMAIN-SUFFIX,ele.me),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,elemecdn.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,alicdn.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,aliyuncs.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,waimai-guide.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,mtop.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,shopping.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,alsc-buy2.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,trade.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,rsc-api.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,alsc-config.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,openacs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+DOMAIN,o2oad.elemecdn.com,REJECT
+DOMAIN,amdc.m.ele.me,REJECT
+DOMAIN,amdc.m.taobao.com,REJECT
+DOMAIN,amdc.alibabachengdun.com,REJECT
+DOMAIN,httpdns.alicdn.com,REJECT
+DOMAIN,ossgw.alicdn.com,REJECT
+DOMAIN,ems.youku.com,REJECT
+DOMAIN,hudong.alicdn.com,REJECT
+DOMAIN,tunion-api.m.taobao.com,REJECT
+DOMAIN-SUFFIX,client-api.ele.me,REJECT
+DOMAIN-SUFFIX,grand.ele.me,REJECT
+DOMAIN-SUFFIX,mobile-pubt.ele.me,REJECT
+DOMAIN-SUFFIX,newton-api.ele.me,REJECT
+DOMAIN-SUFFIX,ut.ele.me,REJECT
+DOMAIN,wgo.mmstat.com,REJECT
+DOMAIN,log.mmstat.com,REJECT
+DOMAIN,loggw-ex.alipay.com,REJECT
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+DOMAIN,adashbc.ut.taobao.com,REJECT
+DOMAIN,adashxgc.ut.taobao.com,REJECT
+DOMAIN,m-adash.m.taobao.com,REJECT
+DOMAIN-SUFFIX,ele.me,DIRECT
+DOMAIN-SUFFIX,elemecdn.com,DIRECT
+DOMAIN-SUFFIX,taobao.com,DIRECT
+DOMAIN-SUFFIX,alicdn.com,DIRECT
+DOMAIN-SUFFIX,aliyuncs.com,DIRECT
+DOMAIN-SUFFIX,aliapp.org,DIRECT
+DOMAIN-SUFFIX,alibabachengdun.com,DIRECT
+DOMAIN-SUFFIX,alipay.com,DIRECT
+DOMAIN-SUFFIX,alipayobjects.com,DIRECT
+
+[URL Rewrite]
+^https?:\/\/elemecdn\.com\/.+\/sitemap _ reject
+^https?:\/\/fuss10\.elemecdn\.com\/.+\/w\/(?:640|750|1080|1125|1170|1179|1206|1290)\/h\/\d{3,4} _ reject
+^https?:\/\/(?:nr-op|cube)\.elemecdn\.com\/[\w\/-]+\.(?:jpeg|jpg|png)\?x-oss-process=image\/resize,m_fill,w_(?:1\d{3}|6\d{2}|750),h_(?:1[2-9]\d{2}|2\d{3}|8\d{2})(?:\/|\/format,webp\/|$) _ reject
+^https?:\/\/cube\.elemecdn\.com\/\w\/\w{2}\/\w+mp4\.mp4\? _ reject
+
+[Header Rewrite]
+http-request ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route header-del if-none-match
+http-request ^https?:\/\/alsc-config\.ele\.me\/api\/config\/app\/route header-del If-None-Match
+http-request ^https?:\/\/ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json header-del if-none-match
+http-request ^https?:\/\/ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json header-del If-None-Match
+http-request ^https?:\/\/ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json header-del if-modified-since
+http-request ^https?:\/\/ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json header-del If-Modified-Since
+
+[Map Local]
+^https?:\/\/fuss10\.elemecdn\.com\/.+?\.mp4(?:\?|$) data-type=tiny-gif status-code=200
+^https?:\/\/poplayer\.template\.alibaba\.com\/.+\.json(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:[\w-]+\.)?app-monitor\.ele\.me\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+
+[Script]
+淘宝闪购去广告设置 = type=http-request,pattern=^https?:\/\/shopping\.ele\.me\/tbpure\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=10
+淘宝闪购开屏秒回 = type=http-request,pattern=^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=8
+淘宝闪购弹窗秒回 = type=http-request,pattern=^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.respond(?:\.v\d+)?\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=8
+淘宝闪购触点秒回 = type=http-request,pattern=^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.opportunity\.query\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=8
+淘宝闪购浮层秒回 = type=http-request,pattern=^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.card\.carddatarecallfacade\/.+?%22bizSource%22%3A%22app_popup%22,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=8
+淘宝闪购二楼与购物车秒回 = type=http-request,pattern=^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.(?:secondfloor|cart\.feeds)\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=8
+淘宝闪购底栏秒回 = type=http-request,pattern=^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bottomtab\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=8
+淘宝闪购广告上报秒回 = type=http-request,pattern=^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:o2o\.ad(?:\.(?:exposure|click)\.get)?|life\.ad\.click\.get|alsc\.kbtcdp\.ele\.(?:feedback|batchfeedback)|alsc\.notify\.marketbanneruserfeedback|alsc\.playgame\.widget\.token\.query|alsc\.eleme\.miniapp\.popup|eleme\.bulletin|taobao\.upp\.service\.gateway)\/,script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=8
+淘宝闪购淘宝网关秒回 = type=http-request,pattern=^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|etao\.noah\.query\/.*tao_splash|fliggy\.crm\.screen\.(?:allresource|predict)|alimama\.etao\.config\.query\/.+?etao_advertise|film\.mtopadvertiseapi\.queryadvertise|taobao\.(?:wireless\.home\.splash|cloudvideo\.video\.query)),script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=false,max-size=-1,timeout=8
+淘宝闪购核心净化 = type=http-response,pattern=^https?:\/\/(?:alsc-config\.ele\.me\/api\/config\/app\/route|ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json|(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev\d+(?:\.static|\.meishi)?|eleme\.order\.detail\.(?:build|adjust|secondpage\.adjust|tb\.window)|personal\.(?:queryminecenter(?:feeds)?|collectminecenterfeeds)|homepage\.kingkong\.querykingkongs|waimai\.(?:victoria|jarvis)\.abtest\.app\.query|upp\.tbet\.send|notify\.(?:querymisthomecenterbyuserid|msgcenter(?:first|second)pageinfo))|hasee\.pizzaservice\.getresourcesdata|ele\.rights\.(?:page|component)\.recall|relationrecommend\.elemetinyapprecommend\.recommend))(?:\/|\?|$),script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/TaobaoFlashPure.loon.js?v=3,requires-body=true,max-size=-1,timeout=10
+
+[MITM]
+hostname = %APPEND% waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-buy2.ele.me, trade.ele.me, rsc-api.ele.me, alsc-config.ele.me, ele-jarvis.oss-cn-shanghai.aliyuncs.com, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, app-monitor.ele.me, *.app-monitor.ele.me

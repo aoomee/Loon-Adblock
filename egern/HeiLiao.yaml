@@ -1,0 +1,52 @@
+name: "黑料网去广告"
+description: "清理黑料网官方公告、入口卡、防失联提示、侧栏页脚引流、文章推广与评论区，过滤播放器广告。"
+author: "aoomee"
+homepage: "https://github.com/aoomee/Loon-Adblock"
+icon: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/heiliao.png"
+
+url_rewrites:
+  - match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/static\\/(?:v4\\/(?:ssp\\/(?:ssp-(?:bootstrap|runtime|site|slots)|ssp-sdk\\/ad-sdk-v[\\d.]+)|__base\\/js\\/bottom-popup-ads-core|javascript\\/common\\/bottom_popup_poll)|pgx\\/pgx-renderer)\\.js(?:\\?|$)"
+    location: "http://reject-200/"
+
+body_rewrites:
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(window\\.__SSP_ENABLED__\\s*=\\s*)true\\b"
+      replace: "$1false"
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(?i)<\\/head\\s*>"
+      replace: "<style id='loon-heiliao-clean'>.ssp-placement{display:none!important}[data-ssp-slot-key]{display:none!important}.component-advertises{display:none!important}.component-advertises-0{display:none!important}.component-advertises-1{display:none!important}.addbox{display:none!important}[aria-label='广告']{display:none!important}.slider-banners:has([data-slot='float']){display:none!important}.slider-banners:has(img[src*='/icon-slider-close.png']){display:none!important}a[data-event='ad_click']{display:none!important}a[rel~='sponsored']{display:none!important}.pgx-slot{display:none!important}.list-sec-top:has(>.pgx-slot:only-child){display:none!important}.detail-blockquote--official{display:none!important}blockquote:has(a[href*='hlwi23.com']){display:none!important}blockquote:has(a[href*='heiliao88.com']){display:none!important}blockquote:has(a[href*='NVFALAO']){display:none!important}.detail-promo-actions{display:none!important}.detail-hot-gossip{display:none!important}#detail-comment{display:none!important}#comment-bar{display:none!important}#comment-notice-entry{display:none!important}.float_buttom>.float_reply{display:none!important}.relation:has(#relationSwiper){display:none!important}.editormd-preview>.article-tags{display:none!important}[data-loon-hide]{display:none!important}a[href*='.ngazdwbw.cc']{display:none!important}a[href*='.bestebft.cc']{display:none!important}a[href*='.bqaiygzk.cc']{display:none!important}</style></head>"
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(?i)<\\/head\\s*>"
+      replace: "<style id='loon-heiliao-nav'>.category-nav--sidebar>.nav-item:has(.nav-child a[href*='.ngazdwbw.cc']):has(.nav-child a[href*='.bqaiygzk.cc']){display:none!important}.category-nav--sidebar>.nav-item:has(.nav-child a[href$='/NVFALAO']):has(.nav-child a[href$='/hlwn1_com']){display:none!important}.category-nav--sidebar>.nav-item:has(>a[href='/archives/114481/']){display:none!important}.drawer-func>[data-menu-name^='黑料官方']{display:none!important}.drawer-func>[data-menu-name='黑料最新回家路']{display:none!important}.drawer-func>[data-menu-name='唯一商务']{display:none!important}.drawer-address-card{display:none!important}.xqbj-footer .footer-desc{display:none!important}.xqbj-footer .footer-list{display:none!important}.xqbj-footer .footer-link>a:is([href='/archives/39668/'],[href='/archives/8146/'],[href='/archives/38757/'],[href$='/NVFALAO']){display:none!important}.home-faq-item:has(.home-faq-answer a[href='https://x.com/heiliao0']){display:none!important}</style></head>"
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(?i)<!--\\s*(顶部标签广告|详情推广按钮|重磅热瓜|官方公告|推荐轮播|评论区)\\s+start\\s*-->(?:(?!<!--\\s*(?:顶部标签广告|详情推广按钮|重磅热瓜|官方公告|推荐轮播|评论区)\\s+(?:start|end)\\s*-->)[\\s\\S])*?<!--\\s*\\1\\s+end\\s*-->"
+      replace: ""
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(?i)<blockquote\\b[^>]*>(?:\\s|<[^>]+>){0,20}黑料网?最新入口(?:(?!<\\/?blockquote\\b)[\\s\\S])*?<\\/blockquote\\s*>"
+      replace: ""
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(?i)<blockquote\\b(?=[^>]*\\bdetail-blockquote--official\\b)[^>]*>(?:(?!<\\/?blockquote\\b)[\\s\\S])*?<\\/blockquote\\s*>"
+      replace: ""
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(?i)(&quot;|&#34;|&#x22;|\")((?:pre|post|pause)_ads)\\1\\s*:\\s*\\[(?=\\s*\\{)"
+      replace: "$1$2$1:[],$1loon_unused_$2$1:["
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(?i)(<script\\b[^>]*?\\ssrc\\s*=\\s*['\"][^'\"]*\\/static\\/v4\\/__base\\/js\\/player\\.js(?:\\?[^'\"]*)?['\"][^>]*>)"
+      replace: "<script>document.querySelectorAll('.dplayer[config]').forEach(function(el){try{var c=JSON.parse(el.getAttribute('config'));var ch=false;['pre_ads','post_ads','pause_ads'].forEach(function(k){if(Array.isArray(c[k])&&c[k].length){c[k]=[];ch=true;}});if(ch)el.setAttribute('config',JSON.stringify(c));}catch(e){}});</script>$1"
+  - response_regex:
+      match: "(?i)^https?:\\/\\/(?:www\\.)?heiliao\\.com\\/"
+      find: "(?i)<\\/head\\s*>"
+      replace: "<script id='loon-heiliao-js'>(function(){var curPop=null;function closePop(){var g=document.querySelector('.component-advertises');if(!g)return;var c=g.querySelector('.van-popup[role=dialog]:not(.hidden) .on-dialog-close');if(!c){curPop=null;return;}if(c===curPop||c.closest('a'))return;curPop=c;c.click();}function clean(){closePop();var ce=document.getElementById('comment-notice-entry');if(ce)ce.remove();document.querySelectorAll('blockquote,.detail-blockquote--official').forEach(function(el){if(el.querySelector('.dplayer,video'))return;var t=(el.textContent||'').trim();if(el.classList.contains('detail-blockquote--official')||t.indexOf('黑料网最新入口')!==-1||t.indexOf('黑料最新入口')!==-1||(t.indexOf('官方公告')!==-1&&t.indexOf('海外主站')!==-1)||(t.indexOf('唯一官方商务合作')!==-1&&t.indexOf('heiliao88.com')!==-1))el.remove();});document.querySelectorAll('.editormd-preview p').forEach(function(p){var w=(p.textContent||'').trim();if((w.indexOf('视频播放缓冲慢')===0&&w.indexOf('下载黑料网')!==-1)||((w==='官方App下载地址'||w==='立即下载官方 APP'||w==='立即下载官方APP')&&p.querySelector('a'))){p.remove();return;}if(!/^关键词[ 　]*[：:][ 　]*#/.test(w))return;p.setAttribute('data-loon-hide','');var n=p.nextElementSibling;while(n&&n.tagName==='P'&&n.children.length===1){var f=n.firstElementChild;if(f.tagName==='A'&&(f.getAttribute('href')||'').indexOf('/archives/')!==-1&&n.textContent.trim()===f.textContent.trim()){n.setAttribute('data-loon-hide','');var img=n.nextElementSibling;if(img&&img.tagName==='P'&&img.children.length===1&&img.firstElementChild.tagName==='IMG'&&!img.textContent.trim()){img.setAttribute('data-loon-hide','');n=img.nextElementSibling;continue;}n=n.nextElementSibling;continue;}break;}});}var tm=null;function run(){closePop();if(tm)return;tm=setTimeout(function(){tm=null;clean();},60);}function init(){if(!document.body)return;clean();new MutationObserver(run).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-open']});window.addEventListener('pageshow',function(){curPop=null;clean();});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();</script></head>"
+
+mitm:
+  hostnames:
+    - "heiliao.com"
+    - "www.heiliao.com"

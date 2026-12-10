@@ -1,0 +1,13 @@
+#!name=华住会去广告
+#!desc=拦截华住会开屏广告与首页弹窗接口。
+#!author=树
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/huazhu.png
+#!category=去广告
+
+[Map Local]
+^https?:\/\/hweb-manager\.huazhu\.com\/start\/getAppStartPage(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/hweb-manager\.huazhu\.com\/notice\/getAppPopupNotifyAlert(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+
+[MITM]
+hostname = %APPEND% hweb-manager.huazhu.com

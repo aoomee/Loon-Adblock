@@ -1,0 +1,164 @@
+name: "Soul去广告"
+description: "移除 Soul 开屏、信息流、派对横幅与各类悬浮推广，精简界面。"
+author: "树先生, 怎么肥事, 奶思"
+homepage: "https://github.com/aoomee/Loon-Adblock"
+icon: "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Soul.png"
+
+rules:
+  - ip_cidr:
+      match: "13.127.149.196/32"
+      policy: "direct"
+  - ip_cidr:
+      match: "52.194.158.59/32"
+      policy: "direct"
+  - ip_cidr:
+      match: "47.56.131.76/32"
+      policy: "direct"
+  - ip_cidr:
+      match: "47.75.72.47/32"
+      policy: "direct"
+  - ip_cidr:
+      match: "3.0.163.78/32"
+      policy: "direct"
+  - domain:
+      match: "ssp.soulapp.cn"
+      policy: "reject"
+  - domain:
+      match: "soul-ad.soulapp.cn"
+      policy: "reject"
+  - domain:
+      match: "ad-r.soulapp.cn"
+      policy: "reject"
+  - domain:
+      match: "ssp.1rtb.com"
+      policy: "reject"
+  - domain:
+      match: "impdsp.meituan.com"
+      policy: "reject"
+  - domain:
+      match: "ssp.maplehaze.cn"
+      policy: "reject"
+
+url_rewrites:
+  - match: "^https:\\/\\/ssp\\.soulapp\\.cn\\/api\\/q"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/47\\.110\\.187\\.87\\/winterfell\\/(?:v2\\/)?getIpByDomain"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/post\\.soulapp\\.cn\\/v\\d\\/post\\/homepage\\/guide\\/card"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api-account\\.soulapp\\.cn\\/teenager\\/config"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api-a\\.soulapp\\.cn\\/official\\/scene\\/module"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api-user\\.soulapp\\.cn\\/furion\\/position\\/content"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/addressBook\\/showBubblingEnter"
+    location: "http://reject/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/chat\\/interact\\/getEmojiList"
+    location: "http://reject/"
+  - match: "^https:\\/\\/increase-openapi\\.soulapp\\.cn\\/increase\\/fission\\/getHomePageRedIcon"
+    location: "http://reject/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/similar\\/post\\/intersect\\/trigger"
+    location: "http://reject/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/chat\\/guide\\/defaultWord"
+    location: "http://reject/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/chat\\/emoji\\/recommend"
+    location: "http://reject/"
+  - match: "^https:\\/\\/api-a\\.soulapp\\.cn\\/shara\\/app\\/url"
+    location: "http://reject/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/chat\\/quick\\/menu"
+    location: "http://reject/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/chat\\/session\\/quickButtonCheck"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/live\\/config\\/rec-feedback"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/post\\.soulapp\\.cn\\/post\\/relationUser\\/chatRooms"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/increase-openapi\\.soulapp\\.cn\\/increase\\/dusting\\/getAddressBookDustings"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/live\\/queryRelevantList"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api-user\\.soulapp\\.cn\\/user\\/desc\\/getUserPersonalDesc"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/post\\.soulapp\\.cn\\/v1\\/post\\/homepage\\/ai\\/assistant\\/guide"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/chatList\\/limitAvatar\\/entrance"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/chatList\\/top\\/recommendList"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/activity\\.soulapp\\.cn\\/commercial\\/room\\/resources"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/official\\/scene\\/module"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/live\\/planet\\/match\\/game\\/configList"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/square\\/getSkinConfig"
+    location: "http://reject-dict/"
+
+body_rewrites:
+  - response_jq:
+      match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/live\\/queryFollowRoomList"
+      filter: ".data.recUserFeedList = []"
+  - response_jq:
+      match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/square\\/relation\\/guideUserList"
+      filter: ".data.userDTOList = []"
+  - response_jq:
+      match: "^https:\\/\\/api-user\\.soulapp\\.cn\\/v6\\/planet\\/config"
+      filter: ".data.showRedMind = false | .data.showLuckyBag = false | .data.coreCards |= map(select(.type != 27))"
+  - response_jq:
+      match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/chatroom\\/chatClassifyRoomList"
+      filter: ".data.positionContentRespList = []"
+  - response_jq:
+      match: "^https:\\/\\/post\\.soulapp\\.cn\\/homepage\\/tabs\\/v2"
+      filter: ".data.selectedTagPool = {} | .data.headTabDTOList |= map(select(.tabCode != \"STAR_TRAILS\"))"
+  - response_jq:
+      match: "^https:\\/\\/chat-live\\.soulapp\\.cn\\/chatroom\\/getRoomTagInfo"
+      filter: ".data.res |= map(.iconConfig = null)"
+
+scriptings:
+  - http_response:
+      name: "解锁私聊"
+      match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/chat\\/limitInfo"
+      script_url: ""
+      body_required: true
+      timeout: 10
+      max_size: 4194304
+  - http_response:
+      name: "私聊阅后即焚"
+      match: "^https:\\/\\/api-chat\\.soulapp\\.cn\\/snapchat\\/url"
+      script_url: ""
+      body_required: true
+      timeout: 10
+      max_size: 4194304
+
+mitm:
+  hostnames:
+    - "ssp.soulapp.cn"
+    - "increase-openapi.soulapp.cn"
+    - "post.soulapp.cn"
+    - "api-account.soulapp.cn"
+    - "api-a.soulapp.cn"
+    - "gateway-mobile-gray.soulapp.cn"
+    - "api-user.soulapp.cn"
+    - "chat-live.soulapp.cn"
+    - "api-chat.soulapp.cn"
+    - "activity.soulapp.cn"
+    - "47.110.187.87"
+    - "47.75.72.47"
+    - "47.96.7.91"
+    - "47.96.11.46"
+    - "47.96.20.45"
+    - "47.97.215.55"
+    - "47.98.54.106"
+    - "47.98.137.249"
+    - "47.99.42.29"
+    - "114.215.255.94"
+    - "116.62.28.7"
+    - "116.62.47.28"
+    - "118.31.7.235"
+    - "118.31.112.221"
+    - "120.27.235.201"
+    - "120.55.55.115"
+    - "120.55.62.124"
+    - "121.196.197.147"
+    - "121.196.203.183"

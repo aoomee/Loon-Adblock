@@ -1,0 +1,52 @@
+name: "虎扑去广告"
+description: "移除虎扑开屏、帖子流与各类推广广告。"
+author: "树先生"
+homepage: "https://github.com/aoomee/Loon-Adblock"
+icon: "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/HUPU.png"
+
+url_rewrites:
+  - match: "^https:\\/\\/fairy\\.mobileapi\\.hupu\\.com\\/gallery\\/getmod2"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/games\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/search\\/v2\\/hintkeylist"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/bbs\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/bbsallapi\\/users\\/browse\\/topics"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/bbs\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/bbsallapi\\/tag\\/v1\\/heatTag"
+    location: "http://reject-dict/"
+  - match: "^https:\\/\\/bbs\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/bbsrankapi\\/bff\\/v1\\/rating\\/list"
+    location: "http://reject-dict/"
+
+body_rewrites:
+  - response_jq:
+      match: "^https:\\/\\/goblin\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/interfaceAd\\/getOther"
+      filter: ".ad_code = -41 | if has(\"interval\") then .interval = 0 else . end"
+  - response_jq:
+      match: "^https:\\/\\/games\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/bplapi\\/user\\/v1\\/more"
+      filter: "del(.result.inviteInfo, .result.vipInfo)"
+  - response_jq:
+      match: "^https:\\/\\/games\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/buffer\\/hotList"
+      filter: ".result.topBanner = []"
+  - response_jq:
+      match: "^https:\\/\\/bbs\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/topics\\/\\d"
+      filter: ".data.topicResources = []"
+  - response_jq:
+      match: "^https:\\/\\/bbs\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/bbsallapi\\/topics\\/topicSquareDetail"
+      filter: ".data.list |= map(select(.cate_id != -99))"
+  - response_jq:
+      match: "^https:\\/\\/bbs\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/bbsallapi\\/lego\\/data"
+      filter: ".data.cards |= map(select(.code != \"multiIcon\"))"
+  - response_jq:
+      match: "^https:\\/\\/games\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/bplbffapi\\/device\\/v1\\/nav\\/content"
+      filter: ".result.components |= map(select(.order != 5))"
+  - response_jq:
+      match: "^https:\\/\\/bbs\\.mobileapi\\.hupu\\.com\\/\\d\\/\\d\\.\\d\\.\\d+\\/bbsallapi\\/tab\\/cardModule"
+      filter: ".data = {}"
+
+mitm:
+  hostnames:
+    - "games.mobileapi.hupu.com"
+    - "fairy.mobileapi.hupu.com"
+    - "bbs.mobileapi.hupu.com"
+    - "goblin.hupu.com"
+    - "match-api.hupu.com"
+    - "*.hupu.com"

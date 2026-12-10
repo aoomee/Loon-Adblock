@@ -1,0 +1,20 @@
+#!name=中国银行去广告
+#!desc=屏蔽中国银行 App 广告图片与广告下发域名。
+#!author=思南, zirawell
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/icons/boc.png
+#!category=去广告
+
+[Rule]
+DOMAIN,iisp-oidea.mbs.boc.cn,REJECT
+DOMAIN,iisp.mbs.boc.cn,REJECT
+
+[Map Local]
+^https?:\/\/mbs\.boc\.cn\/ubas-mgateway-static\/images\/advertType\/.+\.jpg data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/mbs\.boc\.cn\/ubas-mgateway-static\/images\/theme\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/cdn1\.mbs\.boc\.cn\/ubas-mgateway-static\/images\/advertType\/.+\.jpg data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/cdn1\.mbs\.boc\.cn\/ubas-mgateway-static\/images\/theme\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/cdn1\.mbs\.boc\.cn\/ubas-mgateway-static\/images\/\/theme\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+
+[MITM]
+hostname = %APPEND% mbs.boc.cn, cdn1.mbs.boc.cn

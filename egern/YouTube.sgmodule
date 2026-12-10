@@ -1,0 +1,24 @@
+#!name=YouTube去广告
+#!desc=去除 YouTube / YouTube Music 广告，支持字幕翻译与底栏按钮精简。
+#!author=Maasea
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/YouTube.png
+#!category=去广告
+#!arguments=captionLang:zh-Hans,blockUpload:true,blockImmersive:false,blockShorts:true,debug:false
+#!arguments-desc=captionLang(字幕翻译语言)；blockUpload(屏蔽上传按钮)；blockImmersive(屏蔽选段按钮)；blockShorts(屏蔽Shorts按钮)；debug(启用调试模式)
+
+[Map Local]
+^https:\/\/rr[\w-]+\.googlevideo\.com\/initplayback\? data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+
+[Script]
+YouTube信息流 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/browse,script-path=https://github.com/Maasea/sgmodule/raw/refs/heads/master/Script/Youtube/youtube.response.js,requires-body=true,max-size=-1,timeout=30,binary-body-mode=true
+YouTube搜索 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/search,script-path=https://github.com/Maasea/sgmodule/raw/refs/heads/master/Script/Youtube/youtube.response.js,requires-body=true,max-size=-1,timeout=30,binary-body-mode=true
+YouTube导航 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/guide,script-path=https://github.com/Maasea/sgmodule/raw/refs/heads/master/Script/Youtube/youtube.response.js,requires-body=true,max-size=-1,timeout=30,binary-body-mode=true,argument="captionLang={{{captionLang}}}&blockUpload={{{blockUpload}}}&blockImmersive={{{blockImmersive}}}&blockShorts={{{blockShorts}}}&debug={{{debug}}}"
+YouTube配置 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/account\/get_setting,script-path=https://github.com/Maasea/sgmodule/raw/refs/heads/master/Script/Youtube/youtube.response.js,requires-body=true,max-size=-1,timeout=30,binary-body-mode=true
+YouTube播放页 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/get_watch,script-path=https://github.com/Maasea/sgmodule/raw/refs/heads/master/Script/Youtube/youtube.response.js,requires-body=true,max-size=-1,timeout=30,binary-body-mode=true
+YouTube播放页next = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/next,script-path=https://github.com/Maasea/sgmodule/raw/refs/heads/master/Script/Youtube/youtube.response.js,requires-body=true,max-size=-1,timeout=30,binary-body-mode=true
+YouTubePlayer = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\?,script-path=https://github.com/Maasea/sgmodule/raw/refs/heads/master/Script/Youtube/youtube.response.js,requires-body=true,max-size=-1,timeout=30,binary-body-mode=true
+YouTube短视频 = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/reel\/reel_watch_sequence,script-path=https://github.com/Maasea/sgmodule/raw/refs/heads/master/Script/Youtube/youtube.response.js,requires-body=true,max-size=-1,timeout=30,binary-body-mode=true
+
+[MITM]
+hostname = %APPEND% *.googlevideo.com, youtubei.googleapis.com

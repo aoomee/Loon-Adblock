@@ -1,0 +1,14 @@
+#!name=GitHub优化
+#!desc=修改 Accept-Language 请求头，缓解 GitHub 拉取限制。
+#!author=树先生
+#!homepage=https://github.com/aoomee/Loon-Adblock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/GitHub.png
+#!category=优化
+
+[Header Rewrite]
+http-request ^https:\/\/(raw|gist)\.githubusercontent\.com\/ header-replace Accept-Language en-us
+http-request ^https:\/\/github\.com\/ header-replace Accept-Language en-us
+http-request ^https:\/\/api\.github\.com\/ header-replace Accept-Language en-us
+
+[MITM]
+hostname = %APPEND% raw.githubusercontent.com, gist.githubusercontent.com, github.com
