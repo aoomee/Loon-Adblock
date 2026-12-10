@@ -1,12 +1,18 @@
 #!name = 美团去广告
-#!desc = 清理美团开屏、搜索热词、购物车与我的页推荐，隐藏视频与小团 AI 标签，强制回退 HTTPS 防止 QUIC / Shark 绕过。
+#!desc = 清理美团开屏、搜索热词、购物车与我的页推荐，支持开关隐藏视频与小团 AI 标签，强制回退 HTTPS 防止 QUIC / Shark 绕过。
 #!author = ZenmoFeiShi, aoomee
 #!homepage = https://github.com/aoomee/Loon-Adblock
 #!icon = https://raw.githubusercontent.com/ishowshu/loon/main/icon/meituan.png
 #!tag = 去广告
 #!system = iOS,iPadOS
-#!date = 2026-12-09
-#!loon_version = 3.2.1
+#!date = 2026-12-10
+#!loon_version = 3.2.1(734)
+
+[Argument]
+hide_video_tab = switch,true,tag=隐藏底部视频标签,desc=移除首页底部「视频」标签
+hide_ai_tab = switch,true,tag=隐藏小团AI与角标,desc=移除底部「小团 AI」标签与 AI 助手角标
+clean_search = switch,true,tag=清理搜索热词推荐,desc=移除搜索默认词、热词、热搜推荐与 AI 气泡
+clean_cart_mine_feed = switch,true,tag=清理购物车与我的页推荐,desc=移除购物车顶部横幅/底部推流及我的页底部推荐
 
 [Rule]
 # 阻断 QUIC（含 UDP 443 兜底）、mquic 节点与已纳入 MitM 的核心网关 443 非 HTTPS 私有长连接（Shark），强制回退标准 HTTPS
@@ -77,27 +83,22 @@ IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 ^http:\/\/103\.37\.155\.60\/fetch reject
 
 # 剥离关键配置接口缓存协商头，避免返回 304 跳过响应体净化
-^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab header-del if-none-match If-None-Match if-modified-since If-Modified-Since
+^https?:\/\/apimobile\.meituan\.com\/(?:aggroup\/indexTab|group\/v1\/deal\/searchpage\/) header-del if-none-match If-None-Match if-modified-since If-Modified-Since
 ^https?:\/\/mop\.meituan\.com\/(?:api\/entryModule\/startupPicture|mop\/entry\/shoppingCartEntry) header-del if-none-match If-None-Match if-modified-since If-Modified-Since
+^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display header-del if-none-match If-None-Match if-modified-since If-Modified-Since
 ^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig header-del if-none-match If-None-Match if-modified-since If-Modified-Since
 
 [Script]
-# 首页标签：去掉 video、xiaotuan
-http-response ^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=2, requires-body=true, timeout=10, tag=美团首页标签
-# 信息流：清空 gwc_feed1_2265、personalcenter_2154 两个场景
-http-response ^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=2, requires-body=true, timeout=10, tag=美团信息流
-# 我的页：去掉 mine_cross_recommend
-http-response ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=2, requires-body=true, timeout=10, tag=美团我的页面
-# 搜索默认词与热词
-http-response ^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/defaultword script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=2, requires-body=true, timeout=10, tag=美团搜索热词
-# 热搜推荐与 AI 气泡
-http-response ^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\/ script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=2, requires-body=true, timeout=10, tag=美团热搜推荐
+# 首页标签、搜索默认词与热搜推荐
+http-response ^https?:\/\/apimobile\.meituan\.com\/(?:aggroup\/indexTab|group\/v1\/deal\/searchpage\/(?:defaultword|hotword\/city\/divide\/hotrecommend\/)) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3, requires-body=true, timeout=10, argument=[{hide_video_tab},{hide_ai_tab},{clean_search},{clean_cart_mine_feed}], tag=美团首页与搜索净化
+# 购物车与我的页底部信息流
+http-response ^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3, requires-body=true, timeout=10, argument=[{hide_video_tab},{hide_ai_tab},{clean_search},{clean_cart_mine_feed}], tag=美团信息流净化
+# 我的页底部推荐模块
+http-response ^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3, requires-body=true, timeout=10, argument=[{hide_video_tab},{hide_ai_tab},{clean_search},{clean_cart_mine_feed}], tag=美团我的页面净化
 # AI 助手角标配置
-http-response ^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=2, requires-body=true, timeout=10, tag=美团AI角标
-# 购物车入口顶部横幅
-http-response ^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=2, requires-body=true, timeout=10, tag=美团购物车横幅
-# 开屏图
-http-response ^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=2, requires-body=true, timeout=10, tag=美团开屏广告
+http-response ^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3, requires-body=true, timeout=10, argument=[{hide_video_tab},{hide_ai_tab},{clean_search},{clean_cart_mine_feed}], tag=美团AI角标净化
+# 开屏图与购物车顶部横幅
+http-response ^https?:\/\/mop\.meituan\.com\/(?:mop\/entry\/shoppingCartEntry|api\/entryModule\/startupPicture) script-path=https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3, requires-body=true, timeout=10, argument=[{hide_video_tab},{hide_ai_tab},{clean_search},{clean_cart_mine_feed}], tag=美团开屏与购物车横幅净化
 
 [MitM]
 hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, httpdns.meituan.com, httpdnsmultiapi.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapivip.meituan.com
