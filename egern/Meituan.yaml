@@ -1,6 +1,6 @@
 name: "美团去广告"
-description: "清理美团开屏、搜索热词、购物车横幅/推流与我的页底部推荐，隐藏底部视频与小团 AI 标签。"
-author: "ZenmoFeiShi, aoomee"
+description: "零脚本原生 jq 方案：移除美团首页底栏视频/小团 AI、购物车横幅与推荐流、我的页交叉推荐、搜索热词、AI 角标与开屏图（首次启用若底栏未刷新可清缓存或重开）。"
+author: "ZenmoFeiShi, Sliverkiss, aoomee"
 homepage: "https://github.com/aoomee/Loon-Adblock"
 icon: "https://raw.githubusercontent.com/ishowshu/loon/main/icon/meituan.png"
 
@@ -198,103 +198,124 @@ rules:
       policy: REJECT
       no_resolve: true
 
-url_rewrites:
-  - match: "^https?://(?:httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\\.meituan\\.com/"
-    location: "http://reject/"
-  - match: "^http://103\\.37\\.155\\.60/fetch"
-    location: "http://reject/"
-
 header_rewrites:
   - delete:
-      match: "^https?://apimobile\\.meituan\\.com/(?:aggroup/indexTab|group/v1/deal/searchpage/)"
+      match: '^https?://apimobile\.meituan\.com/(?:aggroup/indexTab|group/v1/deal/searchpage/)'
       name: "If-None-Match"
       type: request
   - delete:
-      match: "^https?://apimobile\\.meituan\\.com/(?:aggroup/indexTab|group/v1/deal/searchpage/)"
+      match: '^https?://apimobile\.meituan\.com/(?:aggroup/indexTab|group/v1/deal/searchpage/)'
       name: "If-Modified-Since"
       type: request
   - delete:
-      match: "^https?://mop\\.meituan\\.com/(?:api/entryModule/startupPicture|mop/entry/shoppingCartEntry)"
+      match: '^https?://mop\.meituan\.com/(?:api/entryModule/startupPicture|mop/entry/shoppingCartEntry)'
       name: "If-None-Match"
       type: request
   - delete:
-      match: "^https?://mop\\.meituan\\.com/(?:api/entryModule/startupPicture|mop/entry/shoppingCartEntry)"
+      match: '^https?://mop\.meituan\.com/(?:api/entryModule/startupPicture|mop/entry/shoppingCartEntry)'
       name: "If-Modified-Since"
       type: request
   - delete:
-      match: "^https?://mt-personalcenter\\.meituan\\.com/usercenter/display"
+      match: '^https?://mt-personalcenter\.meituan\.com/usercenter/display'
       name: "If-None-Match"
       type: request
   - delete:
-      match: "^https?://mt-personalcenter\\.meituan\\.com/usercenter/display"
+      match: '^https?://mt-personalcenter\.meituan\.com/usercenter/display'
       name: "If-Modified-Since"
       type: request
   - delete:
-      match: "^https?://assistify\\.meituan\\.com/assistant/getAppClientHornConfig"
+      match: '^https?://assistify\.meituan\.com/assistant/getAppClientHornConfig'
       name: "If-None-Match"
       type: request
   - delete:
-      match: "^https?://assistify\\.meituan\\.com/assistant/getAppClientHornConfig"
+      match: '^https?://assistify\.meituan\.com/assistant/getAppClientHornConfig'
       name: "If-Modified-Since"
       type: request
 
-scriptings:
-  - http_response:
-      name: "Meituan_IndexTab"
-      match: "^https?://apimobile\\.meituan\\.com/aggroup/indexTab"
-      script_url: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3"
-      body_required: true
-      max_size: 4194304
-      timeout: 15
-  - http_response:
-      name: "Meituan_Feed"
-      match: "^https?://feedguess\\.meituan\\.com/lycoris/scene/(?:gwc_feed1_2265|personalcenter_2154)(?:\\?|$)"
-      script_url: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3"
-      body_required: true
-      max_size: 4194304
-      timeout: 15
-  - http_response:
-      name: "Meituan_Mine"
-      match: "^https?://mt-personalcenter\\.meituan\\.com/usercenter/display"
-      script_url: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3"
-      body_required: true
-      max_size: 4194304
-      timeout: 15
-  - http_response:
-      name: "Meituan_DefaultWord"
-      match: "^https?://apimobile\\.meituan\\.com/group/v1/deal/searchpage/defaultword"
-      script_url: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3"
-      body_required: true
-      max_size: 4194304
-      timeout: 15
-  - http_response:
-      name: "Meituan_HotRecommend"
-      match: "^https?://apimobile\\.meituan\\.com/group/v1/deal/searchpage/hotword/city/divide/hotrecommend/"
-      script_url: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3"
-      body_required: true
-      max_size: 4194304
-      timeout: 15
-  - http_response:
-      name: "Meituan_AiHorn"
-      match: "^https?://assistify\\.meituan\\.com/assistant/getAppClientHornConfig"
-      script_url: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3"
-      body_required: true
-      max_size: 4194304
-      timeout: 15
-  - http_response:
-      name: "Meituan_CartBanner"
-      match: "^https?://mop\\.meituan\\.com/mop/entry/shoppingCartEntry"
-      script_url: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3"
-      body_required: true
-      max_size: 4194304
-      timeout: 15
-  - http_response:
-      name: "Meituan_Splash"
-      match: "^https?://mop\\.meituan\\.com/api/entryModule/startupPicture"
-      script_url: "https://raw.githubusercontent.com/aoomee/Loon-Adblock/main/scripts/Meituan.loon.js?v=3"
-      body_required: true
-      max_size: 4194304
-      timeout: 15
+body_rewrites:
+  # 首页底栏：确认 homepage/mine 在场后移除 video（视频）与 xiaotuan（小团 AI）
+  - response_jq:
+      match: '^https?://apimobile\.meituan\.com/aggroup/indexTab'
+      filter: >-
+        if ([.data?.resource?.tabArea[]? | (.tabName? // "")]
+            | index("homepage") != null and index("mine") != null)
+        then .data.resource.tabArea |= map(select((.tabName? // "") | test("^(video|xiaotuan)$") | not))
+        else . end
+  # 购物车与我的页底部信息流：清空并禁投
+  - response_jq:
+      match: '^https?://feedguess\.meituan\.com/lycoris/scene/(gwc_feed1_2265|personalcenter_2154)(\?|$)'
+      filter: >-
+        if ((.data? | type) == "array") then
+          .data = []
+          | .bottom = true
+          | .ext = (if (.ext? | type) == "object" then .ext + {forbidByExp: true} else {forbidByExp: true} end)
+        else . end
+  # 我的页：移除交叉推荐区块
+  - response_jq:
+      match: '^https?://mt-personalcenter\.meituan\.com/usercenter/display'
+      filter: >-
+        if ((.children? | type) == "array")
+        then .children |= map(select((.name? // "") | test("mine_cross_recommend") | not))
+        else . end
+  # 搜索默认词与热词
+  - response_jq:
+      match: '^https?://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword'
+      filter: >-
+        if ((.searchIntroduceResponse? | type) == "object") then
+          .searchIntroduceResponse |= (
+            (if ([.defaultWordRes?.defaultWordItems[]?] | length) > 0
+             then .defaultWordRes.defaultWordItems = [] else . end)
+            | (if ([.HotWordInfos[]?] | length) > 0
+               then .HotWordInfos = [] else . end)
+          )
+        else . end
+  # 搜索热词推荐位与 AI 搜索气泡
+  - response_jq:
+      match: '^https?://apimobile\.meituan\.com/group/v1/deal/searchpage/hotword/city/divide/hotrecommend/'
+      filter: >-
+        if ((.data? | type) == "object") then
+          .data |= (
+            (if ((.segmentsV2? | type) == "array")
+             then .segmentsV2 |= map(
+                    if ((.hotwordSegments? | type) == "array")
+                       and any(.hotwordSegments[]?; ((.pageName? // "")
+                             | test("^(EntranceHotwordsV2Hotwords|EntranceHotwordsV2ContentCard)$")))
+                    then (.hotwordSegments |= map(select((.pageName? // "")
+                             | test("^(EntranceHotwordsV2Hotwords|EntranceHotwordsV2ContentCard)$") | not)))
+                         | (if ((.hotwordSegments | length) > 0) then . else empty end)
+                    else . end)
+             else . end)
+            | (if ((.aiSearchBubble? | type) == "object")
+                  and ([.aiSearchBubble.bubbleTexts[]?] | length) > 0
+               then .aiSearchBubble.bubbleTexts = [] else . end)
+          )
+        else . end
+  # AI 助手角标技能下发
+  - response_jq:
+      match: '^https?://assistify\.meituan\.com/assistant/getAppClientHornConfig'
+      filter: >-
+        (.data | try fromjson catch null) as $d
+        | if ($d != null)
+             and (($d.skills? | type) == "object")
+             and (($d.skills | length) > 0)
+          then .data = ($d | .skills = {} | tojson)
+          else . end
+  # 购物车顶部横幅
+  - response_jq:
+      match: '^https?://mop\.meituan\.com/mop/entry/shoppingCartEntry'
+      filter: >-
+        (if ([.resourcesMap?.topBannerArea?[]?] | length) > 0 then .resourcesMap.topBannerArea = [] else . end)
+        | (if ([.resource?.topBannerArea?[]?] | length) > 0 then .resource.topBannerArea = [] else . end)
+        | (if ([.data?.resourcesMap?.topBannerArea?[]?] | length) > 0 then .data.resourcesMap.topBannerArea = [] else . end)
+        | (if ([.data?.resource?.topBannerArea?[]?] | length) > 0 then .data.resource.topBannerArea = [] else . end)
+  # 开屏图
+  - response_jq:
+      match: '^https?://mop\.meituan\.com/api/entryModule/startupPicture'
+      filter: >-
+        (if ([.resourcesMap?.startupPicArea?[]?] | length) > 0 then .resourcesMap.startupPicArea = [] else . end)
+        | (if ([.resource?.startupPicArea?[]?] | length) > 0 then .resource.startupPicArea = [] else . end)
+        | (if ([.data?.resourcesMap?.startupPicArea?[]?] | length) > 0 then .data.resourcesMap.startupPicArea = [] else . end)
+        | (if ([.data?.resource?.startupPicArea?[]?] | length) > 0 then .data.resource.startupPicArea = [] else . end)
 
 mitm:
   hostnames:
@@ -303,7 +324,3 @@ mitm:
     - "mop.meituan.com"
     - "mt-personalcenter.meituan.com"
     - "assistify.meituan.com"
-    - "httpdns.meituan.com"
-    - "httpdnsmultiapi.meituan.com"
-    - "httpdnsvip.meituan.com"
-    - "httpdnsmultiapivip.meituan.com"
